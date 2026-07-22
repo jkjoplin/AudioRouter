@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleDisplayName</key>
+	<string>Audio Router</string>
+	<key>CFBundleExecutable</key>
+	<string>audio-router</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.jkjoplin.audio-router</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>Audio Router</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0.5</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>CFBundleURLName</key>
+			<string>com.jkjoplin.audio-router.url</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>audiorouter</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>6</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.2</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>audio-router can play and pause supported media apps (such as Music and Spotify) that you route — for example to pause your music when you hop on a call — and resolves application names for your routing setup.</string>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>audio-router captures the audio of the apps you choose so it can route that audio to a different output device.</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>© 2026 Jeremy Joplin</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Not actually used for mic input; some audio routing paths surface as 'microphone' for legacy reasons.</string>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>NSScreenCaptureUsageDescription</key>
+	<string>audio-router uses Screen &amp; System Audio Recording to capture audio from specific applications so it can route that audio to different output devices (e.g. music apps to external speakers while calls stay on the built-in output).</string>
+</dict>
+</plist>

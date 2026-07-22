@@ -1,0 +1,41 @@
+# ---- Swift / SwiftPM ----
+/.build
+/Packages
+.swiftpm/
+# Package.resolved is committed so the swift-atomics graph is pinned (reproducible builds).
+
+# ---- Xcode ----
+xcuserdata/
+DerivedData/
+*.xcworkspace/xcuserdata/
+.swiftpm/configuration/registries.json
+.swiftpm/xcode/package.xcworkspace/contents.xcworkspacedata
+
+# ---- Build / generated artifacts ----
+# The signed .app bundle is a regenerable artifact (build via `swift run audio-router bundle`).
+# A signed bundle also embeds Developer ID certificate info — keep it out of VCS.
+/audio-router.app/
+/.build/preview/
+# Notarization zips (bundle --notarize): the pre-staple intermediate + versioned distributable.
+/audio-router.zip
+/audio-router-*.zip
+
+# ---- macOS ----
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# ---- Secrets / credentials ----
+.netrc
+*.pem
+*.p12
+*.cer
+*.mobileprovision
+.env
+.env.*
+
+# ---- Local tooling / session state (not project code) ----
+/.remember/
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+.claude/*.lock
