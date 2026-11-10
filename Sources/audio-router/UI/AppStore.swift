@@ -8,11 +8,13 @@ struct PermissionState: Equatable {
     var accessibility = false // consuming CGEventTap for the volume-key hotkeys
 }
 
-/// Transient HUD payload, shown briefly when a hotkey changes a device's volume.
+/// Transient HUD payload. A volume-key change leaves `callDetail` nil. A focus
+/// duck or pause sets it, and the capsule switches to the call face.
 struct HUDState: Equatable {
-    let deviceName: String
-    let level: Float // 0...1
-    let muted: Bool
+    var deviceName: String
+    var level: Float // 0...1
+    var muted: Bool
+    var callDetail: String? = nil
 }
 
 /// What the focus flow ("make room for a call") does to other routes — chosen by the
@@ -50,6 +52,7 @@ final class AppStore {
 
     let router = AudioRouter()
     let hotkeys = HotkeyEngine()
+    @ObservationIgnored lazy var listening = ListeningAssistant(store: self)
 
     var devices: [AudioDeviceInfo] = DeviceManager.listOutputDevices()
     var hotkeyBindings: [HotkeyBinding]
@@ -123,6 +126,16 @@ final class AppStore {
     }
     private static let focusActionKey = "focusAction"
 
+    /// Keep the island's resting pill under the menu bar between events. Off hides the
+    /// island until a volume change or a call opens it. On by default; backed by `UserDefaults`.
+    var showsRestingIsland: Bool {
+        didSet {
+            UserDefaults.standard.set(showsRestingIsland, forKey: Self.restingIslandKey)
+            hudController.setRestingVisible(showsRestingIsland)
+        }
+    }
+    private static let restingIslandKey = "showsRestingIsland"
+
     /// In `.duck` mode, the level routes are lowered to (0...1). Mirrored into the router
     /// so `effectiveGain` applies it on the RT path. Backed by `UserDefaults`.
     var duckLevel: Double {
@@ -148,6 +161,21 @@ final class AppStore {
     }
     private static let discordClientIDKey = "discordClientID"
 
+    /// Opt-in: watch Gather conversation clusters and duck/pause when you're in one
+    /// with at least one other person. The office socket stays up all day, so this does
+    /// **not** replace the audio heuristic the way Discord does — Zoom and Teams still
+    /// count. See `GatherClient`.
+    var connectGather: Bool {
+        didSet { UserDefaults.standard.set(connectGather, forKey: Self.connectGatherKey) }
+    }
+    private static let connectGatherKey = "connectGather"
+
+    /// Which office to watch. Empty means the one this account visited most recently.
+    var gatherSpaceID: String {
+        didSet { UserDefaults.standard.set(gatherSpaceID, forKey: Self.gatherSpaceIDKey) }
+    }
+    private static let gatherSpaceIDKey = "gatherSpaceID"
+
     /// Which Settings tab the Settings scene shows. Set before invoking `openSettings`
     /// so a deep-link (e.g. the menu bar's unconfigured Discord toggle) lands on the
     /// right pane. Bound to the `TabView` selection in `SettingsView`.
@@ -158,6 +186,10 @@ final class AppStore {
     /// (e.g. the Routes pane's first-run setup checklist "View Permissions" CTA, #48)
     /// without owning navigation state themselves.
     var selectedMainPane: MainWindowView.Pane? = .routes
+
+    /// The Assistant pane's section, store-held so the menu and warnings can deep-link
+    /// (e.g. straight to Outputs to identify a new device).
+    var assistantTab: AssistantTab = .now
 
     /// Whether Discord RPC is configured enough to actually connect: a client id is set
     /// *and* the matching secret is in the Keychain. The menu toggle checks this so
@@ -190,6 +222,9 @@ final class AppStore {
     /// `isConnected` / `statusText` / `occupancy` directly.
     let discord = DiscordRPCClient()
 
+    /// Gather conversation-cluster client. Same observation pattern as `discord`.
+    let gather = GatherClient(loadSavedAccount: ProcessInfo.processInfo.environment["AUDIO_ROUTER_PREVIEW"] != "1")
+
     /// Bundle ids of scriptable players the focus flow paused (so resume re-plays
     /// exactly those, not something the user had already stopped).
     private var focusPausedScriptable: [String] = []
@@ -204,6 +239,11 @@ final class AppStore {
     /// Whether Discord occupancy was ≥2 at the last evaluation (the Discord analogue of
     /// `callOngoing`).
     private var discordOccupied = false
+    /// Whether Gather cluster occupancy was ≥2 at the last evaluation.
+    private var gatherOccupied = false
+    /// Bumps so an in-flight "adopt the Gather login" can't connect after the user
+    /// turned the switch off, or after they picked a different office.
+    private var gatherStartGeneration = 0
 
     /// Bridges the SwiftUI-only `openWindow` action to non-view code (e.g. `bootstrap`).
     /// A SwiftUI view registers it once it appears; `requestMainWindow` opens immediately
@@ -213,6 +253,9 @@ final class AppStore {
 
     private let hudController = HUDController()
     private var hudDismiss: Task<Void, Never>?
+    /// The call face to return to after a volume-key expansion, while a duck/pause
+    /// is still in effect. Cleared when routes are resumed.
+    private var heldCallHUD: HUDState?
     private var refreshTimer: Timer?
 
     // MARK: - Self-diagnostics (memory/CPU/battery-proxy sampling + crash reports)
@@ -257,9 +300,12 @@ final class AppStore {
     init() {
         autoPauseDuringCalls = UserDefaults.standard.bool(forKey: Self.autoPauseKey)
         focusAction = FocusAction(rawValue: UserDefaults.standard.string(forKey: Self.focusActionKey) ?? "") ?? .duck
+        showsRestingIsland = (UserDefaults.standard.object(forKey: Self.restingIslandKey) as? Bool) ?? true
         duckLevel = (UserDefaults.standard.object(forKey: Self.duckLevelKey) as? Double) ?? 0.25
         connectDiscord = UserDefaults.standard.bool(forKey: Self.connectDiscordKey)
         discordClientID = UserDefaults.standard.string(forKey: Self.discordClientIDKey) ?? ""
+        connectGather = UserDefaults.standard.bool(forKey: Self.connectGatherKey)
+        gatherSpaceID = UserDefaults.standard.string(forKey: Self.gatherSpaceIDKey) ?? ""
         launchAtLogin = LoginItem.isEnabled
         hasSeenHotkeyCoachMark = UserDefaults.standard.bool(forKey: Self.hotkeyCoachMarkKey)
         hotkeyBindings = AppConfig.load().hotkeyBindings
@@ -280,6 +326,9 @@ final class AppStore {
     /// Called once when the UI appears: request capture permission, start process
     /// monitoring, apply saved routes (patiently, for TCC propagation), arm hotkeys.
     func bootstrap() {
+        hudController.start(restingVisible: showsRestingIsland) { [weak self] in
+            self?.router.routes.map(\.engine.currentLevel).max() ?? 0
+        }
         // Existing installs get the once-at-launch request (covers granted-then-revoked).
         // A FRESH install skips it so the one-per-launch consent dialog isn't already
         // spent when the setup wizard's Grant button asks for it (#69).
@@ -326,6 +375,7 @@ final class AppStore {
             self?.stashSavedRecording(SavedRecording(url: url, appName: appName))
         }
         startDiscordIfEnabled()
+        Task { await startGatherIfEnabled(generation: gatherStartGeneration) }
         // Order matters: the onboarding check reads the #48 first-run flag to decide
         // whether this is an existing install, so it must run before that flag is stamped.
         presentOnboardingIfNeeded()
@@ -356,6 +406,7 @@ final class AppStore {
         updateBackgroundCadence()
         crashDiagnostics.start()
         updates.checkIfDue()
+        listening.start()
     }
 
     /// On the very first launch, surface the main window so the app isn't an invisible
@@ -500,6 +551,7 @@ final class AppStore {
     /// engines; without this an app quit mid-recording left the file truncated/unclosed.
     /// Blocking the main thread here is acceptable — the app is on its way out.
     func shutdownForTermination() {
+        listening.stop()
         router.stopAll()
         shutdownControl()
     }
@@ -531,7 +583,25 @@ final class AppStore {
 
     // MARK: - Snapshots
 
-    func refreshDevices() { devices = DeviceManager.listOutputDevices() }
+    func refreshDevices() {
+        devices = DeviceManager.listOutputDevices()
+        systemOutputUID = DeviceManager.defaultOutputDeviceUID()
+    }
+
+    /// The system default output, snapshotted with `devices` so the menu's output tile can
+    /// show it. A HAL read, so it rides the same refresh instead of a poll of its own.
+    private(set) var systemOutputUID: String? = DeviceManager.defaultOutputDeviceUID()
+
+    /// Switches the macOS default output from the menu's output tile. The assistant's
+    /// output lease treats this as a manual change, the same as System Settings.
+    func setSystemOutput(uid: String) {
+        do {
+            try DeviceManager.setDefaultOutput(uid: uid)
+        } catch {
+            reportRouteError(error.localizedDescription)
+        }
+        refreshDevices()
+    }
 
     func refreshPermissions() {
         permissions = PermissionState(audioCapture: Permissions.hasScreenAndSystemAudioRecording,
@@ -853,17 +923,30 @@ final class AppStore {
 
     // MARK: - HUD
 
-    func showHUD(deviceName: String, level: Float, muted: Bool) {
-        let state = HUDState(deviceName: deviceName, level: level, muted: muted)
+    func showHUD(deviceName: String, level: Float, muted: Bool, callDetail: String? = nil) {
+        let state = HUDState(deviceName: deviceName, level: level, muted: muted, callDetail: callDetail)
         hud = state
-        hudController.update(state)
+        // A duck/pause stays expanded for the whole call. A volume change, and the
+        // "Resumed" confirmation, spring open and then settle back to the resting pill.
+        let holdsOpen = state.callDetail != nil && state.deviceName != "Resumed"
+        if holdsOpen {
+            heldCallHUD = state
+        } else if state.deviceName == "Resumed" {
+            heldCallHUD = nil
+        }
+        hudController.present(kind: state.callDetail == nil ? .volume : .call, state: state)
         announceHUD(state)
         hudDismiss?.cancel()
+        guard !holdsOpen else { return }
         hudDismiss = Task { [weak self] in
-            try? await Task.sleep(for: .milliseconds(1400))
-            guard !Task.isCancelled else { return }
-            self?.hud = nil
-            self?.hudController.update(nil)
+            try? await Task.sleep(for: .milliseconds(1700))
+            guard let self, !Task.isCancelled else { return }
+            if self.isFocusPaused, let held = self.heldCallHUD {
+                self.hudController.present(kind: .call, state: held)
+            } else {
+                self.hudController.present(kind: .compact, state: nil)
+            }
+            self.hud = nil
         }
     }
 
@@ -871,7 +954,8 @@ final class AppStore {
     /// volume change (which otherwise only flashes a visual HUD) is spoken. High
     /// priority so it isn't dropped mid-adjust.
     private func announceHUD(_ state: HUDState) {
-        let value = state.muted ? "muted" : "\(Int((state.level * 100).rounded())) percent"
+        let value = state.callDetail
+            ?? (state.muted ? "muted" : "\(Int((state.level * 100).rounded())) percent")
         NSAccessibility.post(
             element: NSApp as Any,
             notification: .announcementRequested,
@@ -898,6 +982,7 @@ final class AppStore {
     /// Play / pause one scriptable route — the per-row transport button. A no-op for
     /// apps without an AppleScript transport (those rows show no button).
     func togglePlayback(for route: AudioRouter.ActiveRoute) {
+        listening.manualPlaybackChange()
         MediaControl.playPause(bundleID: route.bundleID)
     }
 
@@ -918,7 +1003,10 @@ final class AppStore {
             // app (or Discord occupancy), so touching it would invert the feature.
             // (Routing a comms app is allowed but the picker warns it's usually a
             // mistake — see ProcessDetector.isCommunicationsApp.)
-            if ProcessDetector.isCommunicationsApp(route.bundleID) { continue }
+            if ProcessDetector.isCommunicationsApp(route.bundleID) || ProcessDetector.isGatherApp(route.bundleID)
+                || listening.protectsCallSource(route.bundleID ?? route.appIdentifier) {
+                continue
+            }
 
             switch focusAction {
             case .duck:
@@ -942,9 +1030,22 @@ final class AppStore {
             }
         }
         if isFocusPaused {
-            let verb = focusAction == .duck ? "ducked" : "paused"
-            showHUD(deviceName: "All routes \(verb)", level: 0, muted: true)
+            let title = focusAction == .duck ? "Ducked" : "Paused"
+            showHUD(deviceName: title, level: Float(duckLevel), muted: focusAction == .pause,
+                    callDetail: focusHUDDetail)
         }
+    }
+
+    /// One line for the call capsule: the precise signal when we have one, otherwise
+    /// a plain description of what just happened to the other routes.
+    private var focusHUDDetail: String {
+        if connectGather, gather.isConnected, gather.occupancy >= 2 {
+            return "Gather · \(gather.occupancy) in the conversation"
+        }
+        if connectDiscord, discord.isConnected, discord.occupancy >= 2 {
+            return "Discord · \(discord.occupancy) in the channel"
+        }
+        return focusAction == .duck ? "Other routes lowered" : "Other routes paused"
     }
 
     func resumeAllRoutes() {
@@ -955,7 +1056,9 @@ final class AppStore {
         focusPausedScriptable.removeAll()
         focusMutedKeys.removeAll()
         focusDuckedKeys.removeAll()
-        if didChange { showHUD(deviceName: "All routes resumed", level: 1, muted: false) }
+        if didChange {
+            showHUD(deviceName: "Resumed", level: 1, muted: false, callDetail: "Routes restored")
+        }
     }
 
     /// Drops focus entries whose route no longer exists (removed, or suspended when
@@ -973,18 +1076,45 @@ final class AppStore {
     /// it only auto-pauses when nothing is already paused, and only auto-resumes a
     /// pause it started itself.
     private func evaluateAutoPause() {
+        guard !listening.configuration.enabled else { return }
         guard autoPauseDuringCalls else { return }
         // When the Discord client is connected it owns the trigger (via
         // discordOccupancyChanged); the audio heuristic is only the fallback for the
         // disconnected/unavailable case, so it must not fight Discord here.
+        // Discord owns this heuristic while its RPC session is up (a notification blip
+        // would otherwise look like a call). Gather does not: its socket stays connected
+        // all day, and Gather itself is not in the communications-app list, so Zoom and
+        // Teams still have to be seen here.
         guard !discord.isConnected else { return }
         let onCall = router.currentAudioProcesses.contains { ProcessDetector.isCommunicationsApp($0.bundleID) }
         if onCall, !callOngoing {
             callOngoing = true
-            if !isFocusPaused { pauseAllRoutes(); focusAutoInitiated = true }
+            engageFromSignal()
         } else if !onCall, callOngoing {
             callOngoing = false
-            if focusAutoInitiated { resumeAllRoutes(); focusAutoInitiated = false }
+            releaseIfNobodyElse()
+        }
+    }
+
+    /// Pause/duck unless something else (a manual press, or another signal) already did.
+    private func engageFromSignal() {
+        guard !listening.configuration.enabled else { return }
+        if !isFocusPaused {
+            pauseAllRoutes()
+            focusAutoInitiated = true
+        }
+    }
+
+    /// Resume only when Discord, Gather, and the audio heuristic all agree the call is
+    /// over. A stale `callOngoing` left over from before Discord connected is ignored
+    /// while that session is still up — the heuristic isn't sampling then.
+    private func releaseIfNobodyElse() {
+        guard !listening.configuration.enabled else { return }
+        if discordOccupied || gatherOccupied { return }
+        if !discord.isConnected && callOngoing { return }
+        if focusAutoInitiated {
+            resumeAllRoutes()
+            focusAutoInitiated = false
         }
     }
 
@@ -996,6 +1126,14 @@ final class AppStore {
     private func updateBackgroundCadence() {
         updateAutoPauseTimer()
         recomputeProcessMonitoring()
+    }
+
+    func listeningSettingsDidChange() {
+        if listening.configuration.enabled, focusAutoInitiated {
+            resumeAllRoutes()
+            focusAutoInitiated = false
+        }
+        updateBackgroundCadence()
     }
 
     /// Registers/clears a UI surface's request for the fast (1.5 s) process poll. Called
@@ -1010,7 +1148,7 @@ final class AppStore {
     /// not connected — it reads `currentAudioProcesses` on this same tick); slow otherwise.
     private func recomputeProcessMonitoring() {
         let needFast = !fastMonitorRequesters.isEmpty
-            || (autoPauseDuringCalls && !discord.isConnected)
+            || (autoPauseDuringCalls && !discord.isConnected && !listening.configuration.enabled)
         router.setProcessMonitoringInterval(fast: needFast)
     }
 
@@ -1019,7 +1157,7 @@ final class AppStore {
     /// audio heuristic (`evaluateAutoPause` early-returns while `discord.isConnected`),
     /// so there's no reason to wake every 3 s for a check that would immediately no-op.
     private func updateAutoPauseTimer() {
-        let wantHeuristic = autoPauseDuringCalls && !discord.isConnected
+        let wantHeuristic = autoPauseDuringCalls && !discord.isConnected && !listening.configuration.enabled
         if wantHeuristic {
             guard autoPauseTimer == nil else { return }
             let timer = Timer(timeInterval: 3.0, repeats: true) { [weak self] _ in
@@ -1099,9 +1237,10 @@ final class AppStore {
         if on {
             startDiscordIfEnabled()
         } else {
+            let wasHolding = discordOccupied
             discord.stop()
             discordOccupied = false
-            if focusAutoInitiated { resumeAllRoutes(); focusAutoInitiated = false }
+            if wasHolding { releaseIfNobodyElse() }
         }
         updateBackgroundCadence()
     }
@@ -1122,10 +1261,114 @@ final class AppStore {
         let occupied = occupancy >= 2 && discord.isConnected
         if occupied, !discordOccupied {
             discordOccupied = true
-            if !isFocusPaused { pauseAllRoutes(); focusAutoInitiated = true }
+            engageFromSignal()
         } else if !occupied, discordOccupied {
             discordOccupied = false
-            if focusAutoInitiated { resumeAllRoutes(); focusAutoInitiated = false }
+            releaseIfNobodyElse()
+        }
+    }
+
+    // MARK: - Gather conversation auto-pause
+
+    /// Adopts the desktop Gather login if we don't have one yet, then connects the
+    /// observer. `generation` drops a task that lost a race with a toggle-off or an
+    /// office change.
+    func startGatherIfEnabled(generation: Int) async {
+        guard connectGather, generation == gatherStartGeneration else { return }
+        if GatherSecretStore.get(account: GatherSecretStore.refreshToken) == nil {
+            gather.note("Reading the Gather login…")
+            do {
+                let identity = try await GatherSession.adoptDesktopSession()
+                guard connectGather, generation == gatherStartGeneration else { return }
+                gather.remember(identity)
+            } catch {
+                guard generation == gatherStartGeneration else { return }
+                gather.note(error.localizedDescription)
+                return
+            }
+        }
+        guard connectGather, generation == gatherStartGeneration, !gather.isConnected else { return }
+        gather.onOccupancyChanged = { [weak self] n in self?.gatherOccupancyChanged(n) }
+        gather.onConnectionChanged = { [weak self] _ in self?.updateBackgroundCadence() }
+        gather.onSpaceChosen = { [weak self] id in
+            guard let self, self.gatherSpaceID != id else { return }
+            self.gatherSpaceID = id
+        }
+        gather.start(preferredSpaceID: gatherSpaceID)
+    }
+
+    /// Flips the opt-in. Turning it off releases a pause Gather itself was holding,
+    /// and leaves a Zoom/Discord hold alone.
+    func setGatherConnected(_ on: Bool) {
+        connectGather = on
+        gatherStartGeneration += 1
+        let generation = gatherStartGeneration
+        if on {
+            Task { await startGatherIfEnabled(generation: generation) }
+        } else {
+            let wasHolding = gatherOccupied
+            gather.stop()
+            gatherOccupied = false
+            if wasHolding { releaseIfNobodyElse() }
+            updateBackgroundCadence()
+        }
+    }
+
+    /// Points the observer at a different office. No-op when the id didn't change,
+    /// so resolving the default office during connect doesn't reconnect.
+    func selectGatherSpace(_ id: String) {
+        guard id != gatherSpaceID else { return }
+        gatherSpaceID = id
+        guard connectGather else { return }
+        gatherStartGeneration += 1
+        let generation = gatherStartGeneration
+        Task { await restartGather(generation: generation) }
+    }
+
+    /// Re-reads the desktop app's session (after an account switch) and reconnects
+    /// if the opt-in is on.
+    func refreshGatherLogin() {
+        gatherStartGeneration += 1
+        let generation = gatherStartGeneration
+        Task { await adoptAndMaybeReconnect(generation: generation) }
+    }
+
+    private func restartGather(generation: Int) async {
+        let wasHolding = gatherOccupied
+        gather.stop()
+        gatherOccupied = false
+        if wasHolding { releaseIfNobodyElse() }
+        await startGatherIfEnabled(generation: generation)
+    }
+
+    private func adoptAndMaybeReconnect(generation: Int) async {
+        gather.note("Reading the Gather login…")
+        do {
+            let identity = try await GatherSession.adoptDesktopSession()
+            guard generation == gatherStartGeneration else { return }
+            gather.remember(identity)
+            gather.note(identity.email.map { "Signed in as \($0)" } ?? "Gather login saved")
+            guard connectGather else { return }
+            await restartGather(generation: generation)
+        } catch {
+            guard generation == gatherStartGeneration else { return }
+            gather.note(error.localizedDescription)
+        }
+    }
+
+    /// Gather-driven auto-pause. Occupancy is already 0 for Busy, Away, and focus
+    /// statuses, and for an empty or solo cluster. Shares the hold with Discord and
+    /// the audio heuristic so one of them ending doesn't resume over the others.
+    func gatherOccupancyChanged(_ occupancy: Int) {
+        updateBackgroundCadence()
+        guard autoPauseDuringCalls, connectGather else { return }
+        let occupied = occupancy >= 2 && gather.isConnected
+        if occupied, !gatherOccupied {
+            gatherOccupied = true
+            engageFromSignal()
+        } else if !occupied, gatherOccupied {
+            gatherOccupied = false
+            releaseIfNobodyElse()
         }
     }
 }

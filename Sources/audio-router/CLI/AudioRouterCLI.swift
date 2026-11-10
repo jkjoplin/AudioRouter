@@ -32,6 +32,15 @@ enum AudioRouterCLI {
             BundleBuilder.run(notarize: rest.contains("--notarize"))
         case "icon":                    generateIcon()
         case "preview":                 generatePreviews()
+        case "assistant-preview":       MainActor.assumeIsolated { ListeningPreview.run() }
+        case "ui-snapshot":             MainActor.assumeIsolated { UISnapshot.run() }
+        case "assistant-policy-benchmark": ListeningBenchmark.run(args: rest, audio: false)
+        case "assistant-audio-benchmark": ListeningBenchmark.run(args: rest, audio: true)
+        case "assistant-diagnose":
+            let config = (try? ListeningConfigFile.load()) ?? ListeningConfiguration()
+            let sources = ProcessDetector.listeningSources(purposes: config.purposes)
+            printJSON(sources.map { s in ["id": s.id, "name": s.name, "purpose": s.purpose.rawValue,
+                "inputActive": s.runningInput, "outputActive": s.runningOutput] as [String: Any] })
         case "help", "-h", "--help":    printUsage()
         default:
             print("Unknown subcommand: \(subcommand)")
@@ -83,6 +92,12 @@ enum AudioRouterCLI {
                                                     keychain profile)
           audio-router icon                         Regenerate Resources/AppIcon.icns from the brand artwork
           audio-router preview                      Render brand/UI previews to .build/preview (design review)
+          audio-router assistant-preview            Open native assistant screens with isolated settings and automation off
+          audio-router ui-snapshot                  Render the menu, Mixer, and Assistant with demo data to .build/ui-snapshots
+          audio-router assistant-diagnose           Read app input/output activity metadata; never captures microphone audio
+          audio-router assistant-policy-benchmark --manifest <json> --output <jsonl>
+          audio-router assistant-audio-benchmark --manifest <json> --output <jsonl>
+                                                    Offline evaluation; no routing, capture, or playback
           audio-router help
 
         Grant "Screen & System Audio Recording" when prompted. For the volume-key
@@ -101,6 +116,8 @@ enum AudioRouterCLI {
                 var dict: [String: Any] = [
                     "uid": d.uid, "name": d.name, "channels": d.channels,
                     "sampleRate": d.nominalSampleRate, "transport": d.transportType,
+                    "purposeHint": d.outputRoleHint.rawValue, "alive": d.isAlive,
+                    "canBeCallOutput": d.canBecomeDefaultOutput,
                 ]
                 if let vol = DeviceVolume.volume(d.id) { dict["volume"] = Double(vol) }
                 return dict

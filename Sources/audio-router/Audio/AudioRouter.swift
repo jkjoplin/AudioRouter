@@ -197,6 +197,64 @@ final class AudioRouter {
     /// active-profile label. Set/restored by `withProfileLabelPreserved` (and by
     /// `applyProfile`, which sets the label it's about to write).
     private var suppressActiveProfileClear = false
+    /// Assistant attenuation is independent of persisted/manual mute and survives rebuilds.
+    private var assistantMutedKeys: Set<String> = []
+    private var assistantMutation = false
+    private var callBypassedKeys: Set<String> = []
+    private(set) var manualRevision = 0
+
+    @MainActor
+    func setAssistantSilenced(_ keys: Set<String>) {
+        guard keys != assistantMutedKeys else { return }
+        assistantMutedKeys = keys
+        for route in routes { route.engine.setGain(effectiveGain(for: route)) }
+    }
+
+    /// A browser that becomes the call source must stop being re-rendered as media.
+    /// Preserve its route intent and let the call app use its own/system output.
+    @MainActor
+    func setListeningCallBypasses(_ sourceIDs: Set<String>) {
+        let keys = Set(config.routes.filter { sourceIDs.contains(($0.appBundleID ?? $0.restoreIdentifier).lowercased()) }
+            .map { $0.restoreIdentifier.lowercased() })
+        let released = !callBypassedKeys.subtracting(keys).isEmpty
+        callBypassedKeys = keys
+        for key in keys where !isRecording(key) {
+            activeRoutes[key]?.engine.stop()
+            activeRoutes.removeValue(forKey: key)
+        }
+        if released { reconcileRoutes() }
+    }
+
+    func configuration(for identifier: String) -> RouteConfig? {
+        config.routes.first { $0.restoreIdentifier.lowercased() == identifier.lowercased()
+            || $0.appBundleID?.lowercased() == identifier.lowercased() }
+    }
+
+    @MainActor
+    @discardableResult
+    func applyListeningOutput(sourceID: String, deviceUID: String) throws -> String {
+        let previous = configuration(for: sourceID)
+        let key = previous?.restoreIdentifier ?? sourceID
+        guard !isRecording(key) else { throw ControlError("Stop recording this app before changing its output.") }
+        let wasAssistant = assistantMutation
+        assistantMutation = true
+        defer { assistantMutation = wasAssistant }
+        return try addRoute(appIdentifier: key, deviceUIDOrName: deviceUID,
+            secondaryDeviceUIDOrName: previous?.secondaryDeviceUID,
+            volume: previous?.volume ?? 1, allowBoost: previous?.allowBoost ?? false,
+            muted: previous?.muted ?? false, balance: previous?.balance,
+            eqEnabled: previous?.eqEnabled, eqLow: previous?.eqLow, eqMid: previous?.eqMid, eqHigh: previous?.eqHigh)
+    }
+
+    @MainActor
+    func restoreListeningOutput(sourceID: String, snapshot: RouteConfig?) throws {
+        let key = configuration(for: sourceID)?.restoreIdentifier ?? sourceID
+        guard !isRecording(key) else { throw ControlError("Stop recording this app before undoing or removing its route.") }
+        let wasAssistant = assistantMutation; assistantMutation = true
+        defer { assistantMutation = wasAssistant }
+        if let snapshot { _ = try applyListeningOutput(sourceID: sourceID, deviceUID: snapshot.deviceUID) }
+        else { removeRoute(for: sourceID) }
+    }
 
     struct ActiveRoute: Identifiable, Equatable {
         var id: String { appIdentifier }
@@ -846,6 +904,9 @@ final class AudioRouter {
                                  bundleIDs: engineBundleIDs,
                                  name: "router-\(bundleID ?? appIdentifier)",
                                  mode: .route(outputUID: device.uid, secondaryUID: secondaryDevice?.uid))
+        // Set gain before the first IO callback; a pre-muted route must not emit a burst.
+        engine.setGain(muted || assistantMutedKeys.contains(lowerID) ? 0 :
+            clampedVolume * (deviceSoftwareVolumes[device.uid] ?? 1))
         do {
             try engine.start()
         } catch {
@@ -926,7 +987,7 @@ final class AudioRouter {
     /// software-volume hotkey therefore doesn't attenuate this route (its own hardware volume
     /// still works). This keeps the single-gain engine simple; see the PR notes.
     private func effectiveGain(for route: ActiveRoute) -> Float {
-        guard !route.isMuted else { return 0 }
+        guard !route.isMuted, !assistantMutedKeys.contains(route.appIdentifier) else { return 0 }
         let base = route.volume * (deviceSoftwareVolumes[route.targetDevice.uid] ?? 1.0)
         return route.isDucked ? base * duckLevel : base
     }
@@ -1285,6 +1346,7 @@ final class AudioRouter {
         if let previous, Permissions.hasScreenAndSystemAudioRecording {
             let appeared = current.subtracting(previous)
             for routeCfg in config.routes where appeared.contains(routeCfg.deviceUID) {
+                if callBypassedKeys.contains(routeCfg.restoreIdentifier.lowercased()) { continue }
                 // Use the same identifier the route was created under so the rebuilt
                 // route's `activeRoutes` key matches (and this guard isn't fooled into
                 // double-building a route that's already live under that key).
@@ -1317,6 +1379,7 @@ final class AudioRouter {
            let defaultUID = DeviceManager.defaultOutputDeviceUID(), current.contains(defaultUID) {
             let now = Date()
             for cfg in config.routes where RouteConfig.isSystemDefault(cfg.deviceUID) {
+                if callBypassedKeys.contains(cfg.restoreIdentifier.lowercased()) { continue }
                 let key = cfg.restoreIdentifier.lowercased()
                 let live = activeRoutes[key]
                 if let live, live.targetDevice.uid == defaultUID { continue }
@@ -1392,6 +1455,7 @@ final class AudioRouter {
             let defaultUID = DeviceManager.defaultOutputDeviceUID()
             let now = Date()
             for cfg in config.routes {
+                if callBypassedKeys.contains(cfg.restoreIdentifier.lowercased()) { continue }
                 let key = cfg.restoreIdentifier.lowercased()
                 guard activeRoutes[key] == nil else { continue }
                 let primaryUID: String? = RouteConfig.isSystemDefault(cfg.deviceUID) ? defaultUID : cfg.deviceUID
@@ -1444,6 +1508,7 @@ final class AudioRouter {
         }
 
         for cfg in config.routes where RouteConfig.isSystemDefault(cfg.deviceUID) {
+            if callBypassedKeys.contains(cfg.restoreIdentifier.lowercased()) { continue }
             let key = cfg.restoreIdentifier.lowercased()
             if let route = activeRoutes[key] {
                 // Already on the new default (e.g. the change resolved back to this
@@ -1709,6 +1774,7 @@ final class AudioRouter {
     /// longer matches the named snapshot); internal rebuild/reconcile paths suppress that
     /// via `withProfileLabelPreserved`.
     private func persistRoutes() {
+        if !suppressActiveProfileClear && !assistantMutation { manualRevision &+= 1 }
         AppConfig.updatingRoutes(config.routes)
         clearActiveProfileIfUserMutation()
     }
@@ -1896,5 +1962,16 @@ final class AudioRouter {
             cfg.profiles = profiles
             cfg.activeProfile = active
         }
+    }
+}
+
+// MARK: - UI snapshot seam
+
+extension AudioRouter {
+    /// Installs demo routes for `audio-router ui-snapshot`. Refused outside the isolated
+    /// preview process, so it can never replace a real session's routes.
+    func installPreviewRoutes(_ routes: [ActiveRoute]) {
+        guard ProcessInfo.processInfo.environment["AUDIO_ROUTER_PREVIEW"] == "1" else { return }
+        activeRoutes = Dictionary(uniqueKeysWithValues: routes.map { ($0.appIdentifier.lowercased(), $0) })
     }
 }

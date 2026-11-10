@@ -52,56 +52,31 @@ let signalRamp = LinearGradient(
     startPoint: .leading, endPoint: .trailing
 )
 
-/// Live VU meter fed by a `RouteEngine`'s RMS level, polled off the audio thread.
-/// A thin teal "signal" bar that glows softly when audio flows — distinct from the
-/// volume slider so the two never read as duplicate controls.
-struct MeterBar: View {
-    let engine: RouteEngine
-    var height: CGFloat = 3
-
-    /// Whether the meter is currently idling (audio has been silent for a beat). Drives
-    /// the timeline down to a slow poll so an all-day menu-bar app isn't animating a stack
-    /// of flat meters at 30 fps. `engine.currentLevel` is a raw pointer read, NOT
-    /// observation-tracked, so the timeline can't fully stop — it must keep ticking (slowly)
-    /// to notice audio resume. Corrected each tick against the live level, so it self-heals
-    /// regardless of the app's audio state when the row first appears.
-    @State private var idle = true
-
-    /// Below this scaled RMS the meter reads as flat; used as the silence threshold.
-    private static let silenceThreshold: Float = 0.0015
+/// A short track with a bead that travels while `active`. Shared by the menu-bar
+/// island and the dropdown header so both read as the same live signal.
+struct SignalTrack: View {
+    var active: Bool
+    var width: CGFloat = 52
 
     var body: some View {
-        let interval: Double = idle ? 0.5 : 1.0 / 30.0
-        TimelineView(.animation(minimumInterval: interval, paused: false)) { _ in
-            bar(for: engine.currentLevel)
-        }
-        .frame(height: height)
-        // Decorative live level; the volume value is already exposed on the slider.
-        .accessibilityHidden(true)
-    }
-
-    /// Draws the bar for the current level and, as a side effect, corrects `idle` against
-    /// reality so the timeline re-arms at the matching cadence. Not a `@ViewBuilder`, so
-    /// the state-sync statement is allowed alongside the returned view.
-    private func bar(for raw: Float) -> some View {
-        let audible = raw > Self.silenceThreshold
-        if audible == idle {
-            // State disagrees with reality — flip it (deferred so we don't mutate @State
-            // mid-view-update), which re-evaluates `body` and re-arms the timeline.
-            DispatchQueue.main.async { idle = !audible }
-        }
-        return GeometryReader { geo in
-            // RMS is small; scale and soft-clip for a lively but bounded meter.
-            let level = min(1.0, CGFloat(raw) * 3.0)
+        TimelineView(.animation(minimumInterval: active ? 1.0 / 30.0 : 0.5, paused: false)) { context in
+            let period = 1.15
+            let phase = active
+                ? CGFloat(context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: period) / period)
+                : 0
             ZStack(alignment: .leading) {
                 Capsule().fill(.quaternary)
                 Capsule()
-                    .fill(signalRamp)
-                    .frame(width: max(0, geo.size.width * level))
-                    .shadow(color: Brand.signal.opacity(Double(level) * 0.7),
-                            radius: 3, x: 0, y: 0)
+                    .fill(LinearGradient(colors: [Brand.accent, Brand.signal],
+                                         startPoint: .leading, endPoint: .trailing))
+                    .frame(width: active ? 14 : 6)
+                    .offset(x: active ? (width - 14) * phase : 2)
+                    .opacity(active ? 1 : 0.45)
             }
         }
+        .frame(width: width, height: 4)
+        .clipShape(Capsule())
+        .accessibilityHidden(true)
     }
 }
 

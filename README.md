@@ -100,4 +100,12 @@ Notes / known limitations:
 
 ## Roadmap ideas
 
+The new **Listening Assistant** adds device roles, intent-based profiles, local music/speech classification, microphone-use metadata for call detection, scoped suggestions, remembered output choices, and opt-in automatic matching. It starts disabled. See [setup, behavior, and verification](docs/listening-assistant.md). Run `audio-router assistant-preview` for the isolated native UI or `audio-router assistant-diagnose` for read-only app activity metadata.
+
+Audio classifiers and decision providers can be selected independently. Local d1, Joey, and Clef decision advice initially runs in shadow mode. See [local provider setup](docs/local-providers.md) and the [completed local benchmark comparison](docs/benchmarks/2026-10-30/README.md). Apple + built-in rules remain the defaults.
+
+For continuing development on another machine, start with the [adaptive audio handoff](docs/adaptive-audio-handoff.md).
+
+The development Mac now runs the signed and notarized [1.2.0 production build](docs/releases/1.2.0.md), with existing settings preserved.
+
 A Bluetooth-format watchdog (silent-renegotiation detection without a device-list change), smarter Discord occupancy counting (exclude AFK/self-deafened users), and Shortcuts discovery for the App Intents surface (blocked on SwiftPM's missing metadata extractor).

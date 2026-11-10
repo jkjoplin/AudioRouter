@@ -1,0 +1,90 @@
+{
+  "check": "three simultaneous real-model audio requests through loopback; no playback",
+  "rows": [
+    {
+      "fixture": "vibeace-2-2",
+      "httpStatus": 200,
+      "passed": true,
+      "response": {
+        "provider": "d1-omni-2b",
+        "kind": "music",
+        "score": 0.7739250962023397,
+        "label": "music",
+        "observedAt": "2026-10-31T05:44:23Z",
+        "inferenceMilliseconds": 57.78829095652327
+      }
+    },
+    {
+      "fixture": "libri1-2-2",
+      "httpStatus": 200,
+      "passed": true,
+      "response": {
+        "provider": "d1-omni-2b",
+        "kind": "speech",
+        "score": 0.6222002193391856,
+        "label": "speech",
+        "observedAt": "2026-10-31T05:44:23Z",
+        "inferenceMilliseconds": 59.29962499067187
+      }
+    },
+    {
+      "fixture": "mixed--6-2",
+      "httpStatus": 200,
+      "passed": true,
+      "response": {
+        "provider": "d1-omni-2b",
+        "kind": "music",
+        "score": 0.5424644752501054,
+        "label": "music",
+        "observedAt": "2026-10-31T05:44:23Z",
+        "inferenceMilliseconds": 778.5718739614822
+      }
+    }
+  ],
+  "passed": true,
+  "provenance": {
+    "model": "d1-omni-2b",
+    "repo": "LiquidAI/d1-Omni-2B",
+    "revision": "431f1d667de5afcc9b0c58b2d9c170a7b38b358b",
+    "license": "LFM Open License 1.0",
+    "codeHashes": {
+      "modeling_lfm3_omni.py": "b3a606cc5acb711a3dffa4e7080aaa85fb6a290495b902de3c72e9e86fcd46a9",
+      "attention.py": "2608cc3f48bc3f906b64244322df81de5a18cd1faa8243680713289d5540fd2c",
+      "grid.py": "a5626b67094eda0a4a22d50e73346f3bc2f1b4b6eb6d95ba64333c6f71592eff",
+      "native_lfm3_omni.py": "eedc381f5e2035a7178f93d04a9fad10a4dd5df3f586d481e309f5cca016e15c",
+      "runner.py": "ac195b19f60f985a6081ccecc1a5c9f7c9fbe6711e8916c0e9835aaaac0bc2a2",
+      "configuration_lfm3_vl.py": "d65e130693c7415a0b20b527e2c8df5322112cd8e7e4b3793348a2ddcd0343be",
+      "media.py": "1b2c76ba9fa13e75bf8b66caa9294682e76fbf463fe56c13b4e1f47c96e81e8e",
+      "box.py": "1a123160ce3c94c25074132407c41d553601a6d8cb7056c814397ad0718dd16f",
+      "native_lfm3_vl.py": "90574b978c7138f36ea9970fff4fb691ad9ccd472580ae20c4110de090ed4b94",
+      "integrations_lfm3.py": "4c443aab5945ef28298f7c4b58fb4c303dd9dec8fcb21adfca966b92e9caef00",
+      "json_spans.py": "91c4a6d585a58dfe7e06e4430f4516956f8143523a3e2de870bc8dd92ba20375",
+      "parsing.py": "0f0a05e7f2eee037f2e5ce1fefc984ff34824e07e7999120d94563a82642b54a",
+      "depthwise.py": "0e55c1d97227ebdb144503f1726b93693ea1232d8e9a98e4c60c044fbfdb6ce1",
+      "slots.py": "67adea5fb377a79832827c43054b4ce94de0fa48f5ba0a39e6f2867b7e59f373",
+      "configuration_lfm3.py": "cd9e8499d5e764e058c7aa1bb62234a0592acdf086126bea36770eb9e45e48cf",
+      "api.py": "d57845b414b6766cd0410f0437080244320adebd4f9f031a03777acbec243d2a",
+      "image_processing_lfm3_vl.py": "4f319e51f80051bce417db52df568a94ff3ea9a4527e1e0844f8ed3e21934b4b",
+      "lfm3.py": "8cd91970a0af52dc6d65ca489a0a0a034eda5751002cf2c25abd143cff8725d7",
+      "modeling_d1.py": "214d3477cef38e7831f2b4fb0250ace7fb1aeac5b02066fcfd5cc030c541fd72",
+      "configuration_lfm3_omni.py": "878d0650c9a790f479ddd3baea0a396cfd25dc55aaa9bf5d3ab2f76131ad7c7c",
+      "modeling_lfm3_vl.py": "c61dd6d90425d126de8402a9aa0a2a9d0241910100b719b8ab2bfee65e5e974f",
+      "processing_lfm3_vl.py": "f4198f935ff6474cb1f44d5bdf02248f800a11eb7fc782dc1a168889b0b53da8",
+      "pointer.py": "53e7b403d5f9d6f24e18a3f08b4dd9e93fea6da1da7eaeea92d07a4700cfedb3",
+      "native_lfm3.py": "8c7e7533b406315546d7a4eaceb83c8a49bed4dac7cb29328a76fa9f972e8a19",
+      "prompt.py": "e9d40f98c36ab68b8e3c33fd00a77e58218460fdc88c96b5edeef793a260d20b",
+      "modeling_d1_lfm3_omni.py": "be09e4292373fec960d322474a1012f9e7cd62b395d6cce16622a85a894cae6b",
+      "processing_lfm3_omni.py": "1f22969002efd3fbe010e47aaa85b77a40439c19d7d6a9807c861a71e2edf511",
+      "video_processing_lfm3_vl.py": "597ca93c1df97f746166b93f3431edec4da6d938a1b3a60a9bf9900e54ab4e93",
+      "calibration.py": "04243c3a2c1c727440184901dd60a4b4b04f72204dc577bd9f30b0ea3373d114",
+      "modeling_lfm3.py": "1617c42a7e3ccb97c810867536a8f6bb71f3543db00cafda9b3bd7a571ec72b9",
+      "feature_extraction_lfm3_omni.py": "42198f768b862a2db219c3d1b8e950a0bcce95470c8aeeec968690ebbdf4c8b5"
+    },
+    "device": "mps",
+    "dtype": "bfloat16",
+    "compiled": false,
+    "loadMilliseconds": 3587.242082983721,
+    "compileSetupMilliseconds": 0,
+    "note": "Lazy compilation and runtime autotuning may occur in the cold request."
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "date": "2026-10-30",
+  "cpu": "Apple M4 Max",
+  "memoryBytes": 51539607552,
+  "logicalCPUCount": 16,
+  "macOS": "26.7.1",
+  "benchmarkPython": "3.12.12",
+  "platform": "macOS-26.7.1-arm64-arm-64bit",
+  "modelHarnessCommit": "1e3a59ae77490aba9352330e9296f6cbc15d6804",
+  "codeSHA256": {
+    "Tools/listening_providers/benchmark.py": "7ede8c10bc03859a51979ee7294653d81438624371cfbc06f53b6014d5a1ec19",
+    "Tools/listening_providers/contracts.py": "48540e60d6f9dc6ad88e4fd46b970a30fadfb775f03fd957b93a1aec3686c832",
+    "Tools/listening_providers/runtime.py": "87db6e4d989d1c37e410e0a8ba447e88cb728de0ef5fbeaaa89b81225facd2af",
+    "Tools/listening_providers/audio_fixtures.py": "cea2bd52d33bdad5d4d6cab071edca6e720a751213d4e6026c76692b12b4e5b7",
+    "Tools/listening_providers/fixtures.py": "6a37a739c389b8b7f5907edf79e9ed47ab25dc9c5b0b4723f91459ba18bd5ea7",
+    "Tools/listening_providers/manifest.json": "3014219484f4ff27dd005554137a31a4a83961b1318f7a6f68fbbe2028b3c9de",
+    "Tools/listening_providers/requirements.lock": "f66c2e7e2f1972ae295e8e6da3a1eaa745bb557ee803f44a46ab2e161d76b757",
+    "Sources/audio-router/Assistant/ListeningBenchmark.swift": "f3dd7a4ce4fe5b1917dafdc131347cbffdc75de4eb51e2e64dbe0e1f01b4e399"
+  },
+  "originalAudioManifestSHA256": "74f746163721b5238a6c8a16b2bc4de747989b3ae0307fa42106ae8090377645",
+  "portableAudioContentSHA256": "229fd18c6edf54d068cf9a3641287de6b8d72a91e02a846ba8c3ce0f7eee7e1d",
+  "executionNotes": [
+    "Offline fixtures only; no playback, capture, or speaker test tones.",
+    "One model worker at a time; normal desktop apps and the existing audio router remained running.",
+    "Model weight downloads overlapped some earlier runs; Clef ran after all downloads completed. Background CPU/GPU load was not controlled.",
+    "Cold means first request in a fresh process, not a cold machine/filesystem cache.",
+    "MPS bfloat16; no PYTORCH_ENABLE_MPS_FALLBACK enabled.",
+    "Audio reference labels require crop review; repeated crops/variants are correlated, not independent subjects.",
+    "Some release loaders perform self-checks during load; cold refers to the first benchmark request after that release-specific setup."
+  ],
+  "postprocessingAndIntegrationSHA256": {
+    "Tools/listening_providers/benchmark.py": "889ffc9ff895084bb09786d95718456ed38df2aa83ecb0847fa990cf01fb83fe",
+    "Tools/listening_providers/report.py": "863bd46af92cf82fe962f93bb6cbc0fc069db210e33e1b166b1f4bf7b0bbcbc2",
+    "Tools/listening_providers/contracts.py": "d5ad433c097230b52cac3351f460063cfc9aca6064740483fdbfc899fb2f6e23",
+    "Tools/listening_providers/server.py": "c004549c9756643393335a7521d06c16d71789486b1b1a4ac86e9642b90bcac6",
+    "Tools/listening_providers/integration_check.py": "2876d5dd227badf1e6a085978a19b4c6bb9c6029f03e9fd8e7bb030ed0a966dd"
+  },
+  "validation": {
+    "swiftTests": 81,
+    "pythonHelperTests": 21,
+    "textControlQueriesPerRelease": 6,
+    "textReleaseControlPasses": 3,
+    "simultaneousRealAudioHTTPRequests": 3,
+    "releaseBuild": "pass",
+    "stagedSignature": "verified",
+    "installedAppReplaced": false,
+    "speakerPlayback": false
+  }
+}

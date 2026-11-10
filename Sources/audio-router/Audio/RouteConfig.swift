@@ -116,7 +116,9 @@ struct AudioRouterConfig: Codable {
 
     static let configURL: URL = {
         let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
-        let dir = appSupport.appendingPathComponent("audio-router", isDirectory: true)
+        let dir = ProcessInfo.processInfo.environment["AUDIO_ROUTER_SUPPORT_DIR"].map {
+            URL(fileURLWithPath: $0, isDirectory: true)
+        } ?? appSupport.appendingPathComponent("audio-router", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir.appendingPathComponent("routes.json")
     }()

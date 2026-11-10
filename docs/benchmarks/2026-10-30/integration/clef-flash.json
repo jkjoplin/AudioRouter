@@ -1,0 +1,195 @@
+{
+  "check": "semantic controls with reversed option order; not a quality benchmark",
+  "rows": [
+    {
+      "state": "A duplicate charge appears on my invoice. Please refund it.",
+      "criteria": {
+        "billing": "Charges, refunds, and invoices",
+        "shipping": "Delivery and missing parcels",
+        "technical": "Login failures and software errors"
+      },
+      "expected": "billing",
+      "correct": true,
+      "raw": {
+        "model": "clef-flash",
+        "answers": {
+          "team": {
+            "type": "choice",
+            "choice": "billing",
+            "confidence": 0.9905,
+            "probabilities": {
+              "billing": 0.9905,
+              "shipping": 0.0043,
+              "technical": 0.0052
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 167,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "state": "A duplicate charge appears on my invoice. Please refund it.",
+      "criteria": {
+        "technical": "Login failures and software errors",
+        "shipping": "Delivery and missing parcels",
+        "billing": "Charges, refunds, and invoices"
+      },
+      "expected": "billing",
+      "correct": true,
+      "raw": {
+        "model": "clef-flash",
+        "answers": {
+          "team": {
+            "type": "choice",
+            "choice": "billing",
+            "confidence": 0.9905,
+            "probabilities": {
+              "technical": 0.0052,
+              "shipping": 0.0043,
+              "billing": 0.9905
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 167,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "state": "My parcel has not arrived. Where is my shipment?",
+      "criteria": {
+        "billing": "Charges, refunds, and invoices",
+        "shipping": "Delivery and missing parcels",
+        "technical": "Login failures and software errors"
+      },
+      "expected": "shipping",
+      "correct": true,
+      "raw": {
+        "model": "clef-flash",
+        "answers": {
+          "team": {
+            "type": "choice",
+            "choice": "shipping",
+            "confidence": 0.9921,
+            "probabilities": {
+              "billing": 0.0038,
+              "shipping": 0.9921,
+              "technical": 0.0041
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 166,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "state": "My parcel has not arrived. Where is my shipment?",
+      "criteria": {
+        "technical": "Login failures and software errors",
+        "shipping": "Delivery and missing parcels",
+        "billing": "Charges, refunds, and invoices"
+      },
+      "expected": "shipping",
+      "correct": true,
+      "raw": {
+        "model": "clef-flash",
+        "answers": {
+          "team": {
+            "type": "choice",
+            "choice": "shipping",
+            "confidence": 0.9921,
+            "probabilities": {
+              "technical": 0.0041,
+              "shipping": 0.9921,
+              "billing": 0.0038
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 166,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "state": "The app crashes when I try to log in. I need help fixing this error.",
+      "criteria": {
+        "billing": "Charges, refunds, and invoices",
+        "shipping": "Delivery and missing parcels",
+        "technical": "Login failures and software errors"
+      },
+      "expected": "technical",
+      "correct": true,
+      "raw": {
+        "model": "clef-flash",
+        "answers": {
+          "team": {
+            "type": "choice",
+            "choice": "technical",
+            "confidence": 0.9876,
+            "probabilities": {
+              "billing": 0.0053,
+              "shipping": 0.0071,
+              "technical": 0.9876
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 172,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "state": "The app crashes when I try to log in. I need help fixing this error.",
+      "criteria": {
+        "technical": "Login failures and software errors",
+        "shipping": "Delivery and missing parcels",
+        "billing": "Charges, refunds, and invoices"
+      },
+      "expected": "technical",
+      "correct": true,
+      "raw": {
+        "model": "clef-flash",
+        "answers": {
+          "team": {
+            "type": "choice",
+            "choice": "technical",
+            "confidence": 0.9876,
+            "probabilities": {
+              "technical": 0.9876,
+              "shipping": 0.0071,
+              "billing": 0.0053
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 172,
+          "output_tokens": 0
+        }
+      }
+    }
+  ],
+  "passed": true,
+  "provenance": {
+    "model": "clef-flash",
+    "repo": "Cloudflare/clef-flash",
+    "revision": "fb4417d31c1d0f9e7e77f1141b40aaede7491e00",
+    "license": "Apache-2.0",
+    "codeHashes": {
+      "joint_schema_model.py": "0e304cf7c6500e8bb59bef7e2afd2c6373f82596dfb3b57d1aa93c175e2dc3a3"
+    },
+    "device": "mps",
+    "dtype": "bfloat16",
+    "compiled": false,
+    "loadMilliseconds": 7505.608582985587,
+    "compileSetupMilliseconds": 0,
+    "note": "Lazy compilation and runtime autotuning may occur in the cold request."
+  }
+}

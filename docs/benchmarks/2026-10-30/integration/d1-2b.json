@@ -1,0 +1,214 @@
+{
+  "check": "semantic controls with reversed option order; not a quality benchmark",
+  "rows": [
+    {
+      "state": "A duplicate charge appears on my invoice. Please refund it.",
+      "criteria": {
+        "billing": "Charges, refunds, and invoices",
+        "shipping": "Delivery and missing parcels",
+        "technical": "Login failures and software errors"
+      },
+      "expected": "billing",
+      "correct": true,
+      "raw": {
+        "answers": {
+          "team": {
+            "type": "choice",
+            "choice": "billing",
+            "confidence": 0.9988086519049288,
+            "probabilities": {
+              "billing": 0.9988086519049288,
+              "shipping": 0.0007838698033579564,
+              "technical": 0.00040747829171329476
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 65,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "state": "A duplicate charge appears on my invoice. Please refund it.",
+      "criteria": {
+        "technical": "Login failures and software errors",
+        "shipping": "Delivery and missing parcels",
+        "billing": "Charges, refunds, and invoices"
+      },
+      "expected": "billing",
+      "correct": true,
+      "raw": {
+        "answers": {
+          "team": {
+            "type": "choice",
+            "choice": "billing",
+            "confidence": 0.9971098709827647,
+            "probabilities": {
+              "technical": 0.0009885144733484405,
+              "shipping": 0.0019016145438867668,
+              "billing": 0.9971098709827647
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 65,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "state": "My parcel has not arrived. Where is my shipment?",
+      "criteria": {
+        "billing": "Charges, refunds, and invoices",
+        "shipping": "Delivery and missing parcels",
+        "technical": "Login failures and software errors"
+      },
+      "expected": "shipping",
+      "correct": true,
+      "raw": {
+        "answers": {
+          "team": {
+            "type": "choice",
+            "choice": "shipping",
+            "confidence": 0.997921604149253,
+            "probabilities": {
+              "billing": 0.0011119253475151056,
+              "shipping": 0.997921604149253,
+              "technical": 0.0009664705032319592
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 66,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "state": "My parcel has not arrived. Where is my shipment?",
+      "criteria": {
+        "technical": "Login failures and software errors",
+        "shipping": "Delivery and missing parcels",
+        "billing": "Charges, refunds, and invoices"
+      },
+      "expected": "shipping",
+      "correct": true,
+      "raw": {
+        "answers": {
+          "team": {
+            "type": "choice",
+            "choice": "shipping",
+            "confidence": 0.9974579333005067,
+            "probabilities": {
+              "technical": 0.0010361682514426966,
+              "shipping": 0.9974579333005067,
+              "billing": 0.0015058984480506813
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 66,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "state": "The app crashes when I try to log in. I need help fixing this error.",
+      "criteria": {
+        "billing": "Charges, refunds, and invoices",
+        "shipping": "Delivery and missing parcels",
+        "technical": "Login failures and software errors"
+      },
+      "expected": "technical",
+      "correct": true,
+      "raw": {
+        "answers": {
+          "team": {
+            "type": "choice",
+            "choice": "technical",
+            "confidence": 0.9975425243957754,
+            "probabilities": {
+              "billing": 0.0010858323748197283,
+              "shipping": 0.001371643229404943,
+              "technical": 0.9975425243957754
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 70,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "state": "The app crashes when I try to log in. I need help fixing this error.",
+      "criteria": {
+        "technical": "Login failures and software errors",
+        "shipping": "Delivery and missing parcels",
+        "billing": "Charges, refunds, and invoices"
+      },
+      "expected": "technical",
+      "correct": true,
+      "raw": {
+        "answers": {
+          "team": {
+            "type": "choice",
+            "choice": "technical",
+            "confidence": 0.9981938010872302,
+            "probabilities": {
+              "technical": 0.9981938010872302,
+              "shipping": 0.0012796202403771372,
+              "billing": 0.0005265786723928041
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 70,
+          "output_tokens": 0
+        }
+      }
+    }
+  ],
+  "passed": true,
+  "provenance": {
+    "model": "d1-2b",
+    "repo": "LiquidAI/d1-2B",
+    "revision": "10e7671d44e4b37700020b1eed3f594c5f2af0b4",
+    "license": "LFM Open License 1.0",
+    "codeHashes": {
+      "attention.py": "2608cc3f48bc3f906b64244322df81de5a18cd1faa8243680713289d5540fd2c",
+      "grid.py": "a5626b67094eda0a4a22d50e73346f3bc2f1b4b6eb6d95ba64333c6f71592eff",
+      "runner.py": "ac195b19f60f985a6081ccecc1a5c9f7c9fbe6711e8916c0e9835aaaac0bc2a2",
+      "configuration_lfm3_vl.py": "d65e130693c7415a0b20b527e2c8df5322112cd8e7e4b3793348a2ddcd0343be",
+      "media.py": "1b2c76ba9fa13e75bf8b66caa9294682e76fbf463fe56c13b4e1f47c96e81e8e",
+      "box.py": "1a123160ce3c94c25074132407c41d553601a6d8cb7056c814397ad0718dd16f",
+      "native_lfm3_vl.py": "90574b978c7138f36ea9970fff4fb691ad9ccd472580ae20c4110de090ed4b94",
+      "integrations_lfm3.py": "4c443aab5945ef28298f7c4b58fb4c303dd9dec8fcb21adfca966b92e9caef00",
+      "json_spans.py": "91c4a6d585a58dfe7e06e4430f4516956f8143523a3e2de870bc8dd92ba20375",
+      "parsing.py": "0f0a05e7f2eee037f2e5ce1fefc984ff34824e07e7999120d94563a82642b54a",
+      "depthwise.py": "0e55c1d97227ebdb144503f1726b93693ea1232d8e9a98e4c60c044fbfdb6ce1",
+      "slots.py": "67adea5fb377a79832827c43054b4ce94de0fa48f5ba0a39e6f2867b7e59f373",
+      "configuration_lfm3.py": "cd9e8499d5e764e058c7aa1bb62234a0592acdf086126bea36770eb9e45e48cf",
+      "api.py": "d57845b414b6766cd0410f0437080244320adebd4f9f031a03777acbec243d2a",
+      "image_processing_lfm3_vl.py": "4f319e51f80051bce417db52df568a94ff3ea9a4527e1e0844f8ed3e21934b4b",
+      "lfm3.py": "608348f7e2f963744c8b3940bcf93d29e4499643a1269a048b48bec0d6c47129",
+      "modeling_d1_lfm3_vl.py": "68d71f38188f07d11ad8af7cb557c8edc87536eb0db20870b7c5e6ae58fe5f30",
+      "modeling_d1.py": "214d3477cef38e7831f2b4fb0250ace7fb1aeac5b02066fcfd5cc030c541fd72",
+      "modeling_lfm3_vl.py": "c61dd6d90425d126de8402a9aa0a2a9d0241910100b719b8ab2bfee65e5e974f",
+      "processing_lfm3_vl.py": "f4198f935ff6474cb1f44d5bdf02248f800a11eb7fc782dc1a168889b0b53da8",
+      "pointer.py": "53e7b403d5f9d6f24e18a3f08b4dd9e93fea6da1da7eaeea92d07a4700cfedb3",
+      "native_lfm3.py": "8c7e7533b406315546d7a4eaceb83c8a49bed4dac7cb29328a76fa9f972e8a19",
+      "prompt.py": "e9d40f98c36ab68b8e3c33fd00a77e58218460fdc88c96b5edeef793a260d20b",
+      "video_processing_lfm3_vl.py": "597ca93c1df97f746166b93f3431edec4da6d938a1b3a60a9bf9900e54ab4e93",
+      "calibration.py": "04243c3a2c1c727440184901dd60a4b4b04f72204dc577bd9f30b0ea3373d114",
+      "modeling_lfm3.py": "1617c42a7e3ccb97c810867536a8f6bb71f3543db00cafda9b3bd7a571ec72b9"
+    },
+    "device": "mps",
+    "dtype": "bfloat16",
+    "compiled": false,
+    "loadMilliseconds": 3392.518625012599,
+    "compileSetupMilliseconds": 0,
+    "note": "Lazy compilation and runtime autotuning may occur in the cold request."
+  }
+}

@@ -12,7 +12,8 @@ enum BundleBuilder {
 
         if fm.fileExists(atPath: appPath) {
             print("Removing existing \(appName)…")
-            try? fm.removeItem(atPath: appPath)
+            do { try fm.removeItem(atPath: appPath) }
+            catch { print("Could not replace the previous bundle: \(error)"); exit(1) }
         }
 
         print("Building release binary (this may take a minute)…")
@@ -25,8 +26,17 @@ enum BundleBuilder {
             guard build.terminationStatus == 0 else { print("Build failed (status \(build.terminationStatus))"); return }
         } catch { print("Failed to launch build: \(error)"); return }
 
-        let releaseBinary = fm.currentDirectoryPath + "/.build/release/audio-router"
-        guard fm.fileExists(atPath: releaseBinary) else { print("Could not find built binary at \(releaseBinary)"); return }
+        // SwiftPM's output directory differs between native and Xcode build systems.
+        // Ask the toolchain that built the product instead of assuming .build/release.
+        let location = runTool("/usr/bin/swift", ["build", "-c", "release", "--show-bin-path"])
+        let releaseBinary = location.output.split(whereSeparator: \.isNewline)
+            .map { String($0).trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { $0.hasPrefix("/") }
+            .map { URL(fileURLWithPath: $0).appendingPathComponent("audio-router").path }
+            .first { fm.fileExists(atPath: $0) }
+        guard location.status == 0, let releaseBinary else {
+            print("Could not locate the release product.\n\(location.output)"); exit(1)
+        }
 
         let contents = appPath + "/Contents"
         let macOS = contents + "/MacOS"
@@ -105,8 +115,15 @@ enum BundleBuilder {
         sign.arguments = signArgs
         do {
             try sign.run(); sign.waitUntilExit()
-            if sign.terminationStatus != 0 { print("Warning: codesign exited with \(sign.terminationStatus)") }
-        } catch { print("Warning: codesign failed: \(error)") }
+            guard sign.terminationStatus == 0 else {
+                print("Error: codesign exited with \(sign.terminationStatus)"); exit(1)
+            }
+        } catch { print("Error: codesign failed: \(error)"); exit(1) }
+
+        let verification = runTool("/usr/bin/codesign", ["--verify", "--deep", "--strict", appPath])
+        guard verification.status == 0 else {
+            print("Error: bundle signature verification failed.\n\(verification.output)"); exit(1)
+        }
 
         if notarize {
             notarizeAndStaple(appPath: appPath)
@@ -252,8 +269,8 @@ enum BundleBuilder {
             <key>CFBundleDisplayName</key><string>Audio Router</string>
             <key>CFBundleIconFile</key><string>AppIcon</string>
             <key>CFBundlePackageType</key><string>APPL</string>
-            <key>CFBundleShortVersionString</key><string>1.0.0</string>
-            <key>CFBundleVersion</key><string>2</string>
+            <key>CFBundleShortVersionString</key><string>1.2.0</string>
+            <key>CFBundleVersion</key><string>8</string>
             <key>LSMinimumSystemVersion</key><string>14.2</string>
             <key>LSUIElement</key><true/>
             <key>NSAudioCaptureUsageDescription</key>

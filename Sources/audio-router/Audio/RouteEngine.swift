@@ -278,6 +278,21 @@ final class RouteEngine {
     /// any thread — it just flips the flag. Captured by value into the render block (all pointers, no ARC).
     /// Freed alongside the other render buffers, only once the IOProc can no longer fire.
     private var recordingRing: RouteRecordingRing?
+    /// Independent SPSC consumer for classification. Recording keeps its own consumer.
+    private var analysisRing: RouteRecordingRing?
+
+    /// Control-thread only. The ring never escapes this engine, so a health rebuild
+    /// cannot free storage while an analysis worker is reading it. Workers get copies.
+    func analysisSamples(enabled: Bool) -> [Float] {
+        guard let ring = analysisRing, isRunning else { return [] }
+        if !enabled { ring.disarm(); return [] }
+        if !ring.isArmed { ring.discardAvailable(); ring.arm(); return [] }
+        let count = min(ring.availableFrames(), max(1, Int(renderSampleRate)))
+        guard count > 0 else { return [] }
+        var samples = [Float](repeating: 0, count: count * 2)
+        let frames = samples.withUnsafeMutableBufferPointer { ring.read(into: $0.baseAddress!, maxFrames: count) }
+        return Array(samples.prefix(frames * 2))
+    }
     /// Frames the EQ scratch is sized for — the aggregate's IO buffer frame size (floored to a
     /// generous 16384-frame headroom, ~512 KB at 8ch). A callback delivering more frames than
     /// this skips EQ for that callback rather than overrun; a genuine, persistent buffer-size
@@ -343,6 +358,13 @@ final class RouteEngine {
     private var pendingRestart: DispatchWorkItem?
 
     var currentLevel: Float { shared.pointee.level }
+
+    /// Fakes a live level for `audio-router ui-snapshot` (preview process only), so halos and
+    /// the signal-flow map can be drawn without a running tap.
+    func setPreviewLevel(_ level: Float) {
+        guard ProcessInfo.processInfo.environment["AUDIO_ROUTER_PREVIEW"] == "1" else { return }
+        shared.pointee.level = level
+    }
 
     init(processObjectIDs: [AudioObjectID], bundleIDs: [String] = [], name: String, mode: Mode) {
         self.processObjectIDs = processObjectIDs
@@ -866,6 +888,7 @@ final class RouteEngine {
         let scratchFrames = maxRenderFrames
         let renderRate = renderSampleRate
         let ring = recordingRing
+        let analysis = analysisRing
         let targetStore = eqTargets
 
         // nil queue ⇒ the block is invoked directly on the real-time IO thread,
@@ -883,7 +906,8 @@ final class RouteEngine {
                                eqScratch: scratch,
                                maxRenderFrames: scratchFrames,
                                sampleRate: renderRate,
-                               recordingRing: ring)
+                               recordingRing: ring,
+                               analysisRing: analysis)
         }
         guard status == noErr, ioProcID != nil else {
             throw NSError(domain: NSOSStatusErrorDomain, code: Int(status),
@@ -940,6 +964,7 @@ final class RouteEngine {
             eqScratch = nil
             eqTargetCache = nil
             recordingRing = nil
+            analysisRing = nil
         }
         let count = Self.maxEQChannels * Self.eqBands
         let ptr = UnsafeMutablePointer<BiquadState>.allocate(capacity: count)
@@ -979,6 +1004,7 @@ final class RouteEngine {
         // it for ~8 s of headroom at the render rate; the writer thread drains it every ~100 ms.
         let ringFrames = max(Int((renderSampleRate > 0 ? renderSampleRate : 48_000) * 8), 48_000)
         recordingRing = RouteRecordingRing.allocate(minimumFrames: ringFrames)
+        analysisRing = RouteRecordingRing.allocate(minimumFrames: max(48_000, Int(renderSampleRate * 2)))
     }
 
     /// Releases the render thread's heap buffers. Only call once the IOProc can no longer fire.
@@ -1007,6 +1033,7 @@ final class RouteEngine {
             ring.deallocate()
             recordingRing = nil
         }
+        if let ring = analysisRing { ring.deallocate(); analysisRing = nil }
     }
 
     /// Resolves both output UIDs to real physical device ids via the documented
@@ -1283,7 +1310,8 @@ final class RouteEngine {
                                eqScratch: UnsafeMutablePointer<Float>,
                                maxRenderFrames: Int,
                                sampleRate: Double,
-                               recordingRing: RouteRecordingRing?) {
+                               recordingRing: RouteRecordingRing?,
+                               analysisRing: RouteRecordingRing?) {
         let inBufs = UnsafeMutableAudioBufferListPointer(UnsafeMutablePointer(mutating: inInputData))
         let gain = state.pointee.gain
 
@@ -1343,6 +1371,13 @@ final class RouteEngine {
 
         // Level: RMS of the chosen source (cheap, capped), scaled by gain for a post-gain feel.
         state.pointee.level = bestMeanSquare > 0 ? bestMeanSquare.squareRoot() * gain : 0
+
+        // Raw source, before EQ/gain/mute, also works for unmuted meter-only taps.
+        // POD ring + atomics only: no classifier, allocation, locks, or ARC on IO.
+        if let ring = analysisRing, ring.isArmed {
+            ring.write(src: src, inChannels: inChannels, frameCount: inFrames,
+                       eqScratch: nil, planarStride: 0)
+        }
 
         guard routing else { return }
 

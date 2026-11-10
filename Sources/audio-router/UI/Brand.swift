@@ -36,40 +36,40 @@ enum Brand {
 
     // MARK: Shape tokens
 
-    static let radiusCard: CGFloat = 13
-    static let radiusControl: CGFloat = 9
+    static let radiusCard: CGFloat = 16
+    static let radiusControl: CGFloat = 11
     static let radiusChip: CGFloat = 7
 }
 
 // MARK: - Card surface
 
-/// The standard raised surface for every list card (routes, hotkeys, permissions):
-/// gentle fill, hairline border, soft shadow, plus a faint top sheen that gives
-/// real depth in dark mode (where a flat fill reads as merely inverted).
+/// A quiet well for content that sits on a window or menu. On macOS 26 this is
+/// Liquid Glass; earlier systems get a thin material. Violet shows up only as a
+/// hover stroke, so the well itself never competes with a live meter.
 private struct BrandCard: ViewModifier {
-    @Environment(\.colorScheme) private var scheme
     var padding: CGFloat
     var radius: CGFloat
     var hovering: Bool
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        content
-            .padding(padding)
-            .background(.background.secondary, in: shape)
-            .overlay(   // top-edge highlight for crafted depth, mainly in dark mode
-                shape.fill(LinearGradient(colors: [.white.opacity(scheme == .dark ? 0.07 : 0.0), .clear],
-                                          startPoint: .top, endPoint: .center))
-                    .allowsHitTesting(false)
-            )
-            .overlay(
-                shape.strokeBorder(hovering ? AnyShapeStyle(Brand.accent.opacity(0.45))
-                                            : AnyShapeStyle(Color(nsColor: .separatorColor).opacity(0.6)),
-                                   lineWidth: 1)
-            )
-            .shadow(color: .black.opacity(hovering ? 0.12 : (scheme == .dark ? 0.20 : 0.05)),
-                    radius: hovering ? 8 : 4, y: 2)
-            .animation(.easeOut(duration: 0.15), value: hovering)
+        let padded = content.padding(padding)
+        Group {
+            if #available(macOS 26.0, *) {
+                padded.glassEffect(.regular, in: shape)
+            } else {
+                padded
+                    .background(.ultraThinMaterial, in: shape)
+                    .overlay(
+                        shape.strokeBorder(Color(nsColor: .separatorColor).opacity(0.45), lineWidth: 1)
+                    )
+            }
+        }
+        .overlay(
+            shape.strokeBorder(hovering ? AnyShapeStyle(Brand.accent.opacity(0.55)) : AnyShapeStyle(.clear),
+                               lineWidth: 1)
+        )
+        .animation(.easeOut(duration: 0.15), value: hovering)
     }
 }
 

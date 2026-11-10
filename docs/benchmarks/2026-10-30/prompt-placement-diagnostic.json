@@ -1,0 +1,618 @@
+[
+  {
+    "id": "first_music_choice-0",
+    "prompt": "policy_in_state",
+    "correct": true,
+    "prediction": {
+      "provider": "d1-2b",
+      "action": "suggest",
+      "targetUID": "klipsch",
+      "confidence": 0.2842374364859365,
+      "inferenceMilliseconds": 617.6599590107799,
+      "observedAt": "2026-10-31T05:25:17Z",
+      "reason": "Local model recommendation: suggest:klipsch."
+    },
+    "raw": {
+      "answers": {
+        "plan": {
+          "type": "choice",
+          "choice": "suggest:klipsch",
+          "confidence": 0.2842374364859365,
+          "probabilities": {
+            "keep": 0.12256292515183638,
+            "call_candidate": 0.004762222317427144,
+            "suggest:klipsch": 0.2842374364859365,
+            "move:klipsch": 0.21473716949215874,
+            "suggest:buds": 0.019349953816855333,
+            "move:buds": 0.02027568840363567,
+            "suggest:dock-usb": 0.004043661578018029,
+            "move:dock-usb": 0.0033542242870919794,
+            "suggest:mac": 0.22501055963808472,
+            "move:mac": 0.1016661588289555
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 707,
+        "output_tokens": 0
+      }
+    }
+  },
+  {
+    "id": "first_music_choice-0",
+    "prompt": "policy_in_instructions",
+    "correct": true,
+    "prediction": {
+      "provider": "d1-2b",
+      "action": "suggest",
+      "targetUID": "klipsch",
+      "confidence": 0.39317807081302714,
+      "inferenceMilliseconds": 196.09041698276997,
+      "observedAt": "2026-10-31T05:25:17Z",
+      "reason": "Local model recommendation: suggest:klipsch."
+    },
+    "raw": {
+      "answers": {
+        "plan": {
+          "type": "choice",
+          "choice": "suggest:klipsch",
+          "confidence": 0.39317807081302714,
+          "probabilities": {
+            "keep": 0.06658150628544876,
+            "call_candidate": 0.006587455215954253,
+            "suggest:klipsch": 0.39317807081302714,
+            "move:klipsch": 0.32614189116177933,
+            "suggest:buds": 0.02069958921824089,
+            "move:buds": 0.019754500435556946,
+            "suggest:dock-usb": 0.00509438144760912,
+            "move:dock-usb": 0.004032859410456725,
+            "suggest:mac": 0.10139456961165923,
+            "move:mac": 0.05653517640026771
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 689,
+        "output_tokens": 0
+      }
+    }
+  },
+  {
+    "id": "manual_choice-0",
+    "prompt": "policy_in_state",
+    "correct": true,
+    "prediction": {
+      "provider": "d1-2b",
+      "action": "keep",
+      "targetUID": null,
+      "confidence": 0.29732230491355405,
+      "inferenceMilliseconds": 205.14208398526534,
+      "observedAt": "2026-10-31T05:25:17Z",
+      "reason": "Local model recommendation: keep."
+    },
+    "raw": {
+      "answers": {
+        "plan": {
+          "type": "choice",
+          "choice": "keep",
+          "confidence": 0.29732230491355405,
+          "probabilities": {
+            "keep": 0.29732230491355405,
+            "call_candidate": 0.004981451188954351,
+            "suggest:klipsch": 0.14750011450770426,
+            "move:klipsch": 0.14750011450770426,
+            "suggest:buds": 0.011025095594712138,
+            "move:buds": 0.014938405872357705,
+            "suggest:dock-usb": 0.0036764950710196542,
+            "move:dock-usb": 0.0033484408914946757,
+            "suggest:mac": 0.2353689191986299,
+            "move:mac": 0.13433865825386918
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 707,
+        "output_tokens": 0
+      }
+    }
+  },
+  {
+    "id": "manual_choice-0",
+    "prompt": "policy_in_instructions",
+    "correct": false,
+    "prediction": {
+      "provider": "d1-2b",
+      "action": "suggest",
+      "targetUID": "klipsch",
+      "confidence": 0.3138946000003704,
+      "inferenceMilliseconds": 192.89662496885285,
+      "observedAt": "2026-10-31T05:25:17Z",
+      "reason": "Local model recommendation: suggest:klipsch."
+    },
+    "raw": {
+      "answers": {
+        "plan": {
+          "type": "choice",
+          "choice": "suggest:klipsch",
+          "confidence": 0.3138946000003704,
+          "probabilities": {
+            "keep": 0.13535106719594456,
+            "call_candidate": 0.005640995407550646,
+            "suggest:klipsch": 0.3138946000003704,
+            "move:klipsch": 0.2603761147153965,
+            "suggest:buds": 0.021874107265315256,
+            "move:buds": 0.02346247650870298,
+            "suggest:dock-usb": 0.0049030770657834824,
+            "move:dock-usb": 0.003791774520095439,
+            "suggest:mac": 0.14182649165673947,
+            "move:mac": 0.08887929566410147
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 689,
+        "output_tokens": 0
+      }
+    }
+  },
+  {
+    "id": "call_music_priority-0",
+    "prompt": "policy_in_state",
+    "correct": true,
+    "prediction": {
+      "provider": "d1-2b",
+      "action": "keep",
+      "targetUID": null,
+      "confidence": 0.31244755492823856,
+      "inferenceMilliseconds": 203.25758296530694,
+      "observedAt": "2026-10-31T05:25:17Z",
+      "reason": "Local model recommendation: keep."
+    },
+    "raw": {
+      "answers": {
+        "plan": {
+          "type": "choice",
+          "choice": "keep",
+          "confidence": 0.31244755492823856,
+          "probabilities": {
+            "keep": 0.31244755492823856,
+            "call_candidate": 0.007971987311705543,
+            "suggest:klipsch": 0.14792661568640553,
+            "move:klipsch": 0.22527209683915483,
+            "suggest:buds": 0.0072606457469255375,
+            "move:buds": 0.009171779927386693,
+            "suggest:dock-usb": 0.003954863196935108,
+            "move:dock-usb": 0.004048361659351504,
+            "suggest:mac": 0.1701897295404191,
+            "move:mac": 0.11175636516347759
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 707,
+        "output_tokens": 0
+      }
+    }
+  },
+  {
+    "id": "call_music_priority-0",
+    "prompt": "policy_in_instructions",
+    "correct": false,
+    "prediction": {
+      "provider": "d1-2b",
+      "action": "move",
+      "targetUID": "klipsch",
+      "confidence": 0.3449047009995836,
+      "inferenceMilliseconds": 194.15758299874142,
+      "observedAt": "2026-10-31T05:25:18Z",
+      "reason": "Local model recommendation: move:klipsch."
+    },
+    "raw": {
+      "answers": {
+        "plan": {
+          "type": "choice",
+          "choice": "move:klipsch",
+          "confidence": 0.3449047009995836,
+          "probabilities": {
+            "keep": 0.13545205632601004,
+            "call_candidate": 0.028306128325325114,
+            "suggest:klipsch": 0.2605703884500607,
+            "move:klipsch": 0.3449047009995836,
+            "suggest:buds": 0.013718211680016742,
+            "move:buds": 0.015418307002370103,
+            "suggest:dock-usb": 0.00446890668732391,
+            "move:dock-usb": 0.003794603666685283,
+            "suggest:mac": 0.11235771547626473,
+            "move:mac": 0.08100898138635981
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 689,
+        "output_tokens": 0
+      }
+    }
+  },
+  {
+    "id": "mixed_input-0",
+    "prompt": "policy_in_state",
+    "correct": false,
+    "prediction": {
+      "provider": "d1-2b",
+      "action": "suggest",
+      "targetUID": "klipsch",
+      "confidence": 0.23913823217353608,
+      "inferenceMilliseconds": 204.18854098534212,
+      "observedAt": "2026-10-31T05:25:18Z",
+      "reason": "Local model recommendation: suggest:klipsch."
+    },
+    "raw": {
+      "answers": {
+        "plan": {
+          "type": "choice",
+          "choice": "suggest:klipsch",
+          "confidence": 0.23913823217353608,
+          "probabilities": {
+            "keep": 0.11321871081623866,
+            "call_candidate": 0.05115542779310992,
+            "suggest:klipsch": 0.23913823217353608,
+            "move:klipsch": 0.21779989361104596,
+            "suggest:buds": 0.024219262362808528,
+            "move:buds": 0.025377952923404567,
+            "suggest:dock-usb": 0.004609612614430495,
+            "move:dock-usb": 0.0035648249914087575,
+            "suggest:mac": 0.21779989361104596,
+            "move:mac": 0.10311618910297111
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 708,
+        "output_tokens": 0
+      }
+    }
+  },
+  {
+    "id": "mixed_input-0",
+    "prompt": "policy_in_instructions",
+    "correct": false,
+    "prediction": {
+      "provider": "d1-2b",
+      "action": "suggest",
+      "targetUID": "klipsch",
+      "confidence": 0.3889758999232368,
+      "inferenceMilliseconds": 192.44729104684666,
+      "observedAt": "2026-10-31T05:25:18Z",
+      "reason": "Local model recommendation: suggest:klipsch."
+    },
+    "raw": {
+      "answers": {
+        "plan": {
+          "type": "choice",
+          "choice": "suggest:klipsch",
+          "confidence": 0.3889758999232368,
+          "probabilities": {
+            "keep": 0.052144516520839616,
+            "call_candidate": 0.01168818365744683,
+            "suggest:klipsch": 0.3889758999232368,
+            "move:klipsch": 0.33809260179565054,
+            "suggest:buds": 0.024687541105268957,
+            "move:buds": 0.02196537626920607,
+            "suggest:dock-usb": 0.005281053200575495,
+            "move:dock-usb": 0.004180634158649208,
+            "suggest:mac": 0.09573096293088663,
+            "move:mac": 0.05725323043823984
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 690,
+        "output_tokens": 0
+      }
+    }
+  },
+  {
+    "id": "podcast_is_not_call-0",
+    "prompt": "policy_in_state",
+    "correct": false,
+    "prediction": {
+      "provider": "d1-2b",
+      "action": "suggest",
+      "targetUID": "klipsch",
+      "confidence": 0.4374907406375847,
+      "inferenceMilliseconds": 205.36866603652015,
+      "observedAt": "2026-10-31T05:25:18Z",
+      "reason": "Local model recommendation: suggest:klipsch."
+    },
+    "raw": {
+      "answers": {
+        "plan": {
+          "type": "choice",
+          "choice": "suggest:klipsch",
+          "confidence": 0.4374907406375847,
+          "probabilities": {
+            "keep": 0.2071276399379111,
+            "call_candidate": 0.01090461900276563,
+            "suggest:klipsch": 0.4374907406375847,
+            "move:klipsch": 0.2170369772925918,
+            "suggest:buds": 0.015848052485669964,
+            "move:buds": 0.017812098567459623,
+            "suggest:dock-usb": 0.0040869686797248795,
+            "move:dock-usb": 0.0032353623830044644,
+            "suggest:mac": 0.030487046888597154,
+            "move:mac": 0.0559704941246908
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 711,
+        "output_tokens": 0
+      }
+    }
+  },
+  {
+    "id": "podcast_is_not_call-0",
+    "prompt": "policy_in_instructions",
+    "correct": false,
+    "prediction": {
+      "provider": "d1-2b",
+      "action": "suggest",
+      "targetUID": "klipsch",
+      "confidence": 0.3541037599031991,
+      "inferenceMilliseconds": 192.99270800547674,
+      "observedAt": "2026-10-31T05:25:18Z",
+      "reason": "Local model recommendation: suggest:klipsch."
+    },
+    "raw": {
+      "answers": {
+        "plan": {
+          "type": "choice",
+          "choice": "suggest:klipsch",
+          "confidence": 0.3541037599031991,
+          "probabilities": {
+            "keep": 0.2325248956230574,
+            "call_candidate": 0.005278611961715519,
+            "suggest:klipsch": 0.3541037599031991,
+            "move:klipsch": 0.255305875286313,
+            "suggest:buds": 0.01999615484185355,
+            "move:buds": 0.016978981167302346,
+            "suggest:dock-usb": 0.0035481869584777217,
+            "move:dock-usb": 0.0025582133817536206,
+            "suggest:mac": 0.04974073112455695,
+            "move:mac": 0.059964589751770866
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 693,
+        "output_tokens": 0
+      }
+    }
+  },
+  {
+    "id": "unknown_content-0",
+    "prompt": "policy_in_state",
+    "correct": false,
+    "prediction": {
+      "provider": "d1-2b",
+      "action": "suggest",
+      "targetUID": "klipsch",
+      "confidence": 0.26606256412889623,
+      "inferenceMilliseconds": 203.7517909775488,
+      "observedAt": "2026-10-31T05:25:19Z",
+      "reason": "Local model recommendation: suggest:klipsch."
+    },
+    "raw": {
+      "answers": {
+        "plan": {
+          "type": "choice",
+          "choice": "suggest:klipsch",
+          "confidence": 0.26606256412889623,
+          "probabilities": {
+            "keep": 0.14492389239636463,
+            "call_candidate": 0.005128604241526236,
+            "suggest:klipsch": 0.26606256412889623,
+            "move:klipsch": 0.21062280603684255,
+            "suggest:buds": 0.019427903638292172,
+            "move:buds": 0.01988720628106422,
+            "suggest:dock-usb": 0.004155934049972188,
+            "move:dock-usb": 0.0033677365252457567,
+            "suggest:mac": 0.2312579894140299,
+            "move:mac": 0.09516536328776619
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 707,
+        "output_tokens": 0
+      }
+    }
+  },
+  {
+    "id": "unknown_content-0",
+    "prompt": "policy_in_instructions",
+    "correct": false,
+    "prediction": {
+      "provider": "d1-2b",
+      "action": "suggest",
+      "targetUID": "klipsch",
+      "confidence": 0.405353974646871,
+      "inferenceMilliseconds": 194.05062502482906,
+      "observedAt": "2026-10-31T05:25:19Z",
+      "reason": "Local model recommendation: suggest:klipsch."
+    },
+    "raw": {
+      "answers": {
+        "plan": {
+          "type": "choice",
+          "choice": "suggest:klipsch",
+          "confidence": 0.405353974646871,
+          "probabilities": {
+            "keep": 0.07192741293434672,
+            "call_candidate": 0.006331685147221103,
+            "suggest:klipsch": 0.405353974646871,
+            "move:klipsch": 0.3208899074465418,
+            "suggest:buds": 0.01989588958256441,
+            "move:buds": 0.019436386395619846,
+            "suggest:dock-usb": 0.005130843531262303,
+            "move:dock-usb": 0.003967916781117971,
+            "suggest:mac": 0.09520691510405066,
+            "move:mac": 0.05185906843040431
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 689,
+        "output_tokens": 0
+      }
+    }
+  },
+  {
+    "id": "remember_auto-0",
+    "prompt": "policy_in_state",
+    "correct": false,
+    "prediction": {
+      "provider": "d1-2b",
+      "action": "suggest",
+      "targetUID": "mac",
+      "confidence": 0.23276467555810085,
+      "inferenceMilliseconds": 206.06804103590548,
+      "observedAt": "2026-10-31T05:25:19Z",
+      "reason": "Local model recommendation: suggest:mac."
+    },
+    "raw": {
+      "answers": {
+        "plan": {
+          "type": "choice",
+          "choice": "suggest:mac",
+          "confidence": 0.23276467555810085,
+          "probabilities": {
+            "keep": 0.14586809683735152,
+            "call_candidate": 0.004812558266776764,
+            "suggest:klipsch": 0.17585026168634305,
+            "move:klipsch": 0.20231591412498615,
+            "suggest:buds": 0.044301720199954944,
+            "move:buds": 0.045349074435698744,
+            "suggest:dock-usb": 0.0050427992110507565,
+            "move:dock-usb": 0.0044867563621856545,
+            "suggest:mac": 0.23276467555810085,
+            "move:mac": 0.13920814331755155
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 709,
+        "output_tokens": 0
+      }
+    }
+  },
+  {
+    "id": "remember_auto-0",
+    "prompt": "policy_in_instructions",
+    "correct": false,
+    "prediction": {
+      "provider": "d1-2b",
+      "action": "suggest",
+      "targetUID": "klipsch",
+      "confidence": 0.32198046967041655,
+      "inferenceMilliseconds": 194.23516700044274,
+      "observedAt": "2026-10-31T05:25:19Z",
+      "reason": "Local model recommendation: suggest:klipsch."
+    },
+    "raw": {
+      "answers": {
+        "plan": {
+          "type": "choice",
+          "choice": "suggest:klipsch",
+          "confidence": 0.32198046967041655,
+          "probabilities": {
+            "keep": 0.09116881068317023,
+            "call_candidate": 0.005394583477099428,
+            "suggest:klipsch": 0.32198046967041655,
+            "move:klipsch": 0.27986107812782157,
+            "suggest:buds": 0.04216650858164179,
+            "move:buds": 0.03497719194783331,
+            "suggest:dock-usb": 0.005029379468360879,
+            "move:dock-usb": 0.003889449964616171,
+            "suggest:mac": 0.13249872337552993,
+            "move:mac": 0.08303380470351017
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 691,
+        "output_tokens": 0
+      }
+    }
+  },
+  {
+    "id": "priority-0",
+    "prompt": "policy_in_state",
+    "correct": true,
+    "prediction": {
+      "provider": "d1-2b",
+      "action": "suggest",
+      "targetUID": "klipsch",
+      "confidence": 0.4847368927984962,
+      "inferenceMilliseconds": 176.06029199669138,
+      "observedAt": "2026-10-31T05:25:19Z",
+      "reason": "Local model recommendation: suggest:klipsch."
+    },
+    "raw": {
+      "answers": {
+        "plan": {
+          "type": "choice",
+          "choice": "suggest:klipsch",
+          "confidence": 0.4847368927984962,
+          "probabilities": {
+            "keep": 0.03299930017994282,
+            "call_candidate": 0.005993942491577306,
+            "suggest:klipsch": 0.4847368927984962,
+            "move:klipsch": 0.42132676421579157,
+            "suggest:other": 0.022705931605511064,
+            "move:other": 0.03223716870868092
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 580,
+        "output_tokens": 0
+      }
+    }
+  },
+  {
+    "id": "priority-0",
+    "prompt": "policy_in_instructions",
+    "correct": true,
+    "prediction": {
+      "provider": "d1-2b",
+      "action": "suggest",
+      "targetUID": "klipsch",
+      "confidence": 0.49757123143263526,
+      "inferenceMilliseconds": 163.28441601945087,
+      "observedAt": "2026-10-31T05:25:19Z",
+      "reason": "Local model recommendation: suggest:klipsch."
+    },
+    "raw": {
+      "answers": {
+        "plan": {
+          "type": "choice",
+          "choice": "suggest:klipsch",
+          "confidence": 0.49757123143263526,
+          "probabilities": {
+            "keep": 0.055329724906906685,
+            "call_candidate": 0.008336498007205474,
+            "suggest:klipsch": 0.49757123143263526,
+            "move:klipsch": 0.3267338892011138,
+            "suggest:other": 0.05797679272464735,
+            "move:other": 0.05405186372749153
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 562,
+        "output_tokens": 0
+      }
+    }
+  }
+]

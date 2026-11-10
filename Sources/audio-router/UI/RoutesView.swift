@@ -1,11 +1,15 @@
 import SwiftUI
 import AppKit
 
-/// The full route editor: every active route with an app, an output-device picker,
-/// a volume slider + meter, mute, and remove — plus an "Add app" flow.
+/// The Mixer: a live signal-flow map, then one bus card per output device holding a
+/// channel strip for every app routed to it. Outcomes (errors, undo, saved recordings)
+/// float as toasts at the bottom instead of pushing the content around.
 struct RoutesView: View {
     @Environment(AppStore.self) private var store
     @State private var showingAddSheet = false
+    @State private var searchText = ""
+    /// The strip most recently picked from the signal-flow map; it flashes briefly.
+    @State private var highlighted: String?
 
     private var routes: [AudioRouter.ActiveRoute] {
         store.router.routes
@@ -19,12 +23,9 @@ struct RoutesView: View {
             .sorted { $0.displayName.lowercased() < $1.displayName.lowercased() }
     }
 
-    /// Live routes grouped by their target output device — the "what's going to each
-    /// output" view. Each group is sorted by app name and the groups by device name. A
-    /// follow-default route groups under the concrete device it currently resolves to (its
-    /// row still shows the "System Default" label). The header device comes from the
-    /// refreshed `store.devices` snapshot (so it carries current hardware volume) when
-    /// present, falling back to the route's own `targetDevice`.
+    /// Live routes grouped by their target output. A follow-default route groups under
+    /// the device it resolves to now (its strip still says "System Default"). The header
+    /// device comes from the refreshed `store.devices` snapshot, which carries volume.
     private var groupedRoutes: [(device: AudioDeviceInfo, routes: [AudioRouter.ActiveRoute])] {
         Dictionary(grouping: routes) { $0.targetDevice.uid }
             .map { uid, group -> (device: AudioDeviceInfo, routes: [AudioRouter.ActiveRoute]) in
@@ -34,106 +35,45 @@ struct RoutesView: View {
             .sorted { $0.device.name.lowercased() < $1.device.name.lowercased() }
     }
 
-    @State private var searchText = ""
-
-    /// Case-insensitive match against display name or bundle ID, used to filter both the
-    /// live and disconnected lists once the search field is shown.
     private func matchesSearch(_ name: String, _ bundleID: String?) -> Bool {
         let q = searchText.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !q.isEmpty else { return true }
         return name.lowercased().contains(q) || (bundleID?.lowercased().contains(q) ?? false)
     }
 
+    private var summary: String {
+        let all = store.router.routes
+        guard !all.isEmpty else { return "Send any app's audio to the output you choose." }
+        let outputs = Set(all.map(\.targetDevice.uid)).count
+        let playing = all.filter { store.isAppProducingAudio($0) }.count
+        var text = "\(all.count) app\(all.count == 1 ? "" : "s") → \(outputs) output\(outputs == 1 ? "" : "s")"
+        if playing > 0 { text += " · \(playing) playing" }
+        if !store.router.suspendedRoutes.isEmpty { text += " · \(store.router.suspendedRoutes.count) waiting" }
+        return text
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            PaneHeader(
-                title: "Routes",
-                subtitle: "Send each app's audio to the output device you choose."
-            ) {
+            PaneHeader(title: "Mixer", subtitle: summary) {
+                // Issue #58: the field only earns its chrome once there's a list to search,
+                // and stays while a search is active so it can't strand an invisible filter.
+                if store.router.routes.count + store.router.suspendedRoutes.count > 5 || !searchText.isEmpty {
+                    searchField
+                }
                 Button {
                     store.refreshDevices()
                     showingAddSheet = true
                 } label: {
                     Label("Add App", systemImage: "plus")
+                        .fontWeight(.semibold)
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
-            }
-
-            Divider()
-
-            // Issue #58: only worth the chrome once there's enough to search through —
-            // counted off the unfiltered lists so the field doesn't disappear once it
-            // narrows the results down to 5 or fewer. Also keep it while a search is active,
-            // or hiding the field would strand a persisted `searchText` as an invisible
-            // filter that silently truncates the list.
-            if store.router.routes.count + store.router.suspendedRoutes.count > 5 || !searchText.isEmpty {
-                searchField
+                .keyboardShortcut("n", modifiers: .command)
             }
 
             if !store.permissions.audioCapture {
                 SetupChecklist()
-            }
-
-            if let message = store.lastRouteError {
-                HStack(spacing: 8) {
-                    Image(systemName: "exclamationmark.octagon.fill").foregroundStyle(.red)
-                    Text(message).font(.callout).foregroundStyle(.secondary)
-                    Spacer(minLength: 0)
-                    Button {
-                        store.clearRouteError()
-                    } label: {
-                        Image(systemName: "xmark.circle.fill").foregroundStyle(.tertiary)
-                    }
-                    .buttonStyle(.borderless)
-                    .help("Dismiss")
-                    .accessibilityLabel("Dismiss error")
-                }
-                .padding(.horizontal, 12).padding(.vertical, 10)
-                .background(Brand.wash(.red, 0.12))
-            }
-
-            if let removed = store.lastRemovedRoute {
-                HStack(spacing: 8) {
-                    Image(systemName: "trash").foregroundStyle(.secondary)
-                    Text("Removed “\(removed.displayName)”").font(.callout).foregroundStyle(.secondary)
-                    Spacer(minLength: 0)
-                    Button("Undo") { store.undoRouteRemoval() }
-                        .buttonStyle(.borderless)
-                        .fontWeight(.semibold)
-                    Button {
-                        store.clearRemovedRoute()
-                    } label: {
-                        Image(systemName: "xmark.circle.fill").foregroundStyle(.tertiary)
-                    }
-                    .buttonStyle(.borderless)
-                    .help("Dismiss")
-                    .accessibilityLabel("Dismiss")
-                }
-                .padding(.horizontal, 12).padding(.vertical, 10)
-                .background(Brand.wash())
-            }
-
-            if let saved = store.lastSavedRecording {
-                HStack(spacing: 8) {
-                    Image(systemName: "waveform.circle.fill").foregroundStyle(Brand.signal)
-                    Text("Saved “\(saved.appName)” recording to Music/Audio Router Recordings")
-                        .font(.callout).foregroundStyle(.secondary).lineLimit(1)
-                    Spacer(minLength: 0)
-                    Button("Show in Finder") { store.revealRecording(saved.url) }
-                        .buttonStyle(.borderless)
-                        .fontWeight(.semibold)
-                    Button {
-                        store.clearSavedRecording()
-                    } label: {
-                        Image(systemName: "xmark.circle.fill").foregroundStyle(.tertiary)
-                    }
-                    .buttonStyle(.borderless)
-                    .help("Dismiss")
-                    .accessibilityLabel("Dismiss")
-                }
-                .padding(.horizontal, 12).padding(.vertical, 10)
-                .background(Brand.wash(Brand.signal, 0.12))
             }
 
             if store.router.routes.isEmpty && store.router.suspendedRoutes.isEmpty {
@@ -141,19 +81,33 @@ struct RoutesView: View {
             } else if routes.isEmpty && suspendedRoutes.isEmpty {
                 noSearchResultsState
             } else {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 22) {
-                        ForEach(Array(groupedRoutes.enumerated()), id: \.element.device.uid) { index, group in
-                            DeviceSection(device: group.device, routes: group.routes, showsVolumeExplainer: index == 0)
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 16) {
+                            if !routes.isEmpty && searchText.isEmpty {
+                                SignalFlowView(routes: routes) { id in
+                                    withAnimation(.snappy) { proxy.scrollTo(id, anchor: .center) }
+                                    flash(id)
+                                }
+                            }
+                            ForEach(groupedRoutes, id: \.device.uid) { group in
+                                BusCard(device: group.device, routes: group.routes, highlighted: highlighted)
+                            }
+                            if !suspendedRoutes.isEmpty {
+                                DisconnectedCard(routes: suspendedRoutes)
+                            }
                         }
-                        if !suspendedRoutes.isEmpty {
-                            DisconnectedSection(routes: suspendedRoutes)
-                        }
+                        .padding(.horizontal, 24)
+                        .padding(.top, 4)
+                        .padding(.bottom, 96)
                     }
-                    .padding(20)
                 }
             }
         }
+        .overlay(alignment: .bottom) { toasts }
+        .animation(.snappy, value: store.lastRouteError)
+        .animation(.snappy, value: store.lastRemovedRoute?.displayName)
+        .animation(.snappy, value: store.lastSavedRecording?.url)
         .sheet(isPresented: $showingAddSheet) {
             AddAppSheet()
                 .environment(store)
@@ -161,27 +115,69 @@ struct RoutesView: View {
         }
     }
 
-    /// When Screen & System Audio Recording isn't granted yet, the value-prop empty state
-    /// (issue #48) is sequenced to point up at `SetupChecklist` instead of inviting a
-    /// same-page "Add Your First App" that would just fail with a red banner.
+    private func flash(_ id: String) {
+        highlighted = id
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) {
+            if highlighted == id { withAnimation(.easeOut(duration: 0.4)) { highlighted = nil } }
+        }
+    }
+
+    @ViewBuilder
+    private var toasts: some View {
+        VStack(spacing: 8) {
+            if let message = store.lastRouteError {
+                Toast(symbol: "exclamationmark.octagon.fill", text: message, tint: .red,
+                      onDismiss: { store.clearRouteError() })
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+            if let removed = store.lastRemovedRoute {
+                Toast(symbol: "trash", text: "Removed “\(removed.displayName)”", tint: .secondary,
+                      onDismiss: { store.clearRemovedRoute() }) {
+                    Button("Undo") { store.undoRouteRemoval() }
+                }
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+            if let saved = store.lastSavedRecording {
+                Toast(symbol: "waveform.circle.fill", text: "Saved the “\(saved.appName)” recording to Music › Audio Router Recordings",
+                      tint: Brand.signal, onDismiss: { store.clearSavedRecording() }) {
+                    Button("Show in Finder") { store.revealRecording(saved.url) }
+                }
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .frame(maxWidth: 560)
+        .padding(.horizontal, 24)
+        .padding(.bottom, 18)
+    }
+
+    /// Without the audio-capture grant the empty state points up at `SetupChecklist`
+    /// rather than inviting an Add that would only fail (issue #48).
     private var emptyState: some View {
-        VStack(spacing: 16) {
-            BrandBadge(size: 76)
+        VStack(spacing: 18) {
+            ZStack {
+                Circle().fill(Brand.accent.opacity(0.08)).frame(width: 150, height: 150)
+                Circle().fill(Brand.accent.opacity(0.08)).frame(width: 110, height: 110)
+                BrandBadge(size: 72)
+            }
             if store.permissions.audioCapture {
                 VStack(spacing: 6) {
-                    Text("No routes yet").font(.title2.weight(.semibold))
-                    Text("Send one app to your USB speakers while everything else\nstays on the built-in output. Pick an app to begin.")
+                    Text("Your mixer is empty")
+                        .font(.system(size: 22, weight: .bold, design: .rounded))
+                    Text("Send Spotify to the desk speakers while calls stay in your headphones.\nPick an app to start.")
                         .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 }
                 Button { showingAddSheet = true } label: {
                     Label("Add Your First App", systemImage: "plus")
+                        .fontWeight(.semibold)
+                        .padding(.horizontal, 6)
                 }
                 .buttonStyle(.borderedProminent)
-                .controlSize(.large)
+                .controlSize(.extraLarge)
             } else {
                 VStack(spacing: 6) {
-                    Text("Set up permissions first").font(.title2.weight(.semibold))
-                    Text("Complete the checklist above, then come back here to add your first app.")
+                    Text("Grant access first")
+                        .font(.system(size: 22, weight: .bold, design: .rounded))
+                    Text("Finish the steps above, then add your first app here.")
                         .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 }
             }
@@ -190,38 +186,34 @@ struct RoutesView: View {
         .padding(40)
     }
 
-    /// Filters `routes`/`suspendedRoutes` by app name or bundle ID (issue #58). Only shown
-    /// once there are enough routes that finding one by eye stops being trivial.
     private var searchField: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-            TextField("Search routes", text: $searchText)
+        HStack(spacing: 6) {
+            Image(systemName: "magnifyingglass").foregroundStyle(.secondary).font(.system(size: 12))
+            TextField("Filter apps", text: $searchText)
                 .textFieldStyle(.plain)
+                .frame(width: 130)
             if !searchText.isEmpty {
                 Button {
                     searchText = ""
                 } label: {
                     Image(systemName: "xmark.circle.fill").foregroundStyle(.tertiary)
                 }
-                .buttonStyle(.borderless)
+                .buttonStyle(.plain)
                 .help("Clear search")
                 .accessibilityLabel("Clear search")
             }
         }
-        .padding(.horizontal, 10).padding(.vertical, 7)
-        .background(Brand.wash(), in: RoundedRectangle(cornerRadius: Brand.radiusControl, style: .continuous))
-        .padding(.horizontal, 20).padding(.top, 14)
+        .padding(.horizontal, 10).padding(.vertical, 6)
+        .background(Capsule().fill(Color.primary.opacity(0.07)))
         .accessibilityLabel("Search routes")
     }
 
-    /// Shown when a search narrows the (non-empty) route list down to nothing, so an
-    /// active filter doesn't read as "no routes configured" (that's `emptyState`).
     private var noSearchResultsState: some View {
         VStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
-                .font(.largeTitle)
+                .font(.system(size: 34, weight: .light))
                 .foregroundStyle(.tertiary)
-            Text("No routes match \u{201C}\(searchText)\u{201D}").font(.headline)
+            Text("Nothing matches “\(searchText)”").font(.headline)
             Button("Clear Search") { searchText = "" }
                 .buttonStyle(.borderless)
         }
@@ -230,710 +222,469 @@ struct RoutesView: View {
     }
 }
 
-/// First-run setup path (issue #48): with `!store.permissions.audioCapture`, "Add App"
-/// alone dead-ends in a failed-route banner with no context — the sidebar's
-/// `PermissionsBadge` was the only ambient cue. Sequences the actual steps (grant →
-/// relaunch → add an app) above the route list. Read-only against `store.permissions`;
-/// the grant/relaunch actions are the same ones `PermissionsView` exposes, so the two
-/// surfaces can't disagree about what "granted" means.
+/// First-run path (issue #48): grant → relaunch → add an app, above the empty mixer.
+/// Uses the same grant/relaunch actions as `PermissionsView`, so the two never disagree.
 private struct SetupChecklist: View {
     @Environment(AppStore.self) private var store
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
-                Image(systemName: "checklist")
-                    .foregroundStyle(Brand.accent)
-                Text("Set up Audio Router").font(.subheadline.weight(.semibold))
-                Spacer(minLength: 0)
-                Button("View Permissions") { store.selectedMainPane = .permissions }
-                    .buttonStyle(.borderless)
-                    .font(.caption)
-            }
-
-            stepRow(number: 1,
-                    title: "Grant Screen & System Audio Recording",
-                    detail: "Audio Router needs this to capture an app's audio before it can re-route it.",
-                    subLink: {
-                        // macOS won't re-show its permission dialog once it's been answered, so
-                        // "Grant…" silently no-ops in that state — mirror PermissionsView's
-                        // fallback so the user can always reach the toggle in System Settings.
-                        Button("Open System Settings") { store.openAudioCaptureSettings() }
-                            .buttonStyle(.link).font(.caption).padding(.top, 2)
-                    }) {
-                Button(store.captureGrantOpensSettings ? "Open System Settings…" : "Grant…") {
-                    store.requestAudioCapture()
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 10) {
+                IconTile(symbol: "lock.open.fill", tint: Brand.accent, size: 30, filled: true)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Three steps to your first route")
+                        .font(.system(size: 14, weight: .semibold))
+                    Text("macOS needs your permission before any app's audio can be moved.")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
-                .buttonStyle(.borderedProminent)
+                Spacer(minLength: 0)
+                Button("Permissions") { store.selectedMainPane = .permissions }
+                    .buttonStyle(.borderless)
+                    .font(.caption.weight(.semibold))
             }
-            stepRow(number: 2,
-                    title: "Quit & Reopen",
-                    detail: "macOS only applies a fresh grant to a freshly launched app.") {
-                Button("Quit & Reopen") { store.relaunch() }
-                    .buttonStyle(.bordered)
-            }
-            stepRow(number: 3,
-                    title: "Add your first app",
-                    detail: "Once granted, use \u{201C}Add App\u{201D} above to pick what gets routed.") {
-                EmptyView()
+            HStack(alignment: .top, spacing: 10) {
+                step(1, "Grant access", "Screen & System Audio Recording lets Audio Router capture an app.") {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Button(store.captureGrantOpensSettings ? "Open System Settings…" : "Grant…") {
+                            store.requestAudioCapture()
+                        }
+                        .buttonStyle(.borderedProminent)
+                        // macOS won't re-show its dialog once answered; keep a way to the toggle.
+                        Button("Open System Settings") { store.openAudioCaptureSettings() }
+                            .buttonStyle(.link).font(.caption)
+                    }
+                }
+                step(2, "Quit & reopen", "macOS applies a new grant only to a fresh launch.") {
+                    Button("Quit & Reopen") { store.relaunch() }
+                        .buttonStyle(.bordered)
+                }
+                step(3, "Add an app", "Then use Add App to choose what gets routed.") { EmptyView() }
             }
         }
-        .padding(14)
-        .background(Brand.wash(), in: RoundedRectangle(cornerRadius: Brand.radiusCard, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: Brand.radiusCard, style: .continuous)
-                .strokeBorder(Brand.accent.opacity(0.22), lineWidth: 1)
-        )
-        .padding(.horizontal, 20).padding(.top, 14)
+        .padding(16)
+        .background {
+            let shape = RoundedRectangle(cornerRadius: Brand.radiusCard, style: .continuous)
+            shape.fill(Brand.accent.opacity(0.07))
+                .overlay(shape.strokeBorder(Brand.accent.opacity(0.25), lineWidth: 1))
+        }
+        .padding(.horizontal, 24)
+        .padding(.bottom, 12)
     }
 
-    @ViewBuilder
-    private func stepRow<Action: View, Sub: View>(number: Int, title: String, detail: String,
-                                                   @ViewBuilder subLink: () -> Sub = { EmptyView() },
-                                                   @ViewBuilder action: () -> Action) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Text("\(number)")
-                .font(.caption.weight(.bold))
-                .foregroundStyle(.white)
-                .frame(width: 20, height: 20)
-                .background(Brand.accent, in: Circle())
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.subheadline.weight(.medium))
-                Text(detail).font(.caption).foregroundStyle(.secondary)
-                subLink()
+    private func step<Action: View>(_ number: Int, _ title: String, _ detail: String,
+                                    @ViewBuilder action: () -> Action) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 7) {
+                Text("\(number)")
+                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                    .foregroundStyle(.white)
+                    .frame(width: 20, height: 20)
+                    .background(Circle().fill(Brand.controlFill))
+                Text(title).font(.subheadline.weight(.semibold))
             }
-            Spacer(minLength: 8)
+            Text(detail).font(.caption).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
             action()
         }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.primary.opacity(0.04)))
     }
 }
 
-/// One output device and every route currently sent to it: a device header (name, the
-/// device's volume knob, and any bound hotkey modifier) above the route cards. Grouping is
-/// presentation only — each route keeps its own device Picker for retargeting.
-private struct DeviceSection: View {
-    let device: AudioDeviceInfo
-    let routes: [AudioRouter.ActiveRoute]
-    /// Issue #47: the one-line explainer distinguishing device volume from the per-app
-    /// route sliders only needs to appear once, under the first section.
-    var showsVolumeExplainer: Bool = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            DeviceSectionHeader(device: device)
-            if showsVolumeExplainer {
-                Text("Route sliders control each app; this controls the speaker itself.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 4)
-            }
-            ForEach(routes) { route in
-                RouteRow(route: route)
-            }
-        }
-    }
-}
-
-/// A device section's header: the device name + transport glyph, an inline keyboard tag
-/// when a volume-key hotkey targets this device, and a compact volume control. The control
-/// drives the device's hardware volume when it exposes one, otherwise the per-device
-/// software multiplier (the same hardware-first/software-fallback the hotkeys use).
-private struct DeviceSectionHeader: View {
+/// One output device and every app routed to it. The header carries the device's own
+/// volume (hardware when settable, else the software multiplier the hotkeys use), so the
+/// difference between "this app" and "this speaker" is spatial, not a caption.
+private struct BusCard: View {
     @Environment(AppStore.self) private var store
     let device: AudioDeviceInfo
+    let routes: [AudioRouter.ActiveRoute]
+    let highlighted: String?
 
-    /// Slider position, mirrored from the live device/software value and written back on a
-    /// user drag. `syncing` guards the write `onChange` from firing on an external update
-    /// (the same echo-suppression idiom the per-route volume slider uses).
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            BusHeader(device: device, routeCount: routes.count)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 14)
+            ForEach(routes) { route in
+                Divider().opacity(0.5).padding(.leading, 16)
+                ChannelStrip(route: route, highlighted: highlighted == route.id)
+                    .id(route.id)
+            }
+        }
+        .brandCard(padding: 0)
+    }
+}
+
+private struct BusHeader: View {
+    @Environment(AppStore.self) private var store
+    let device: AudioDeviceInfo
+    let routeCount: Int
+
+    /// Mirrored from the live device/software value and written back on a user drag;
+    /// `syncing` swallows the echo of an external update (same idiom as route volume).
     @State private var level: Float = 1
     @State private var syncing = false
 
-    /// The hotkey binding (if any) whose volume keys drive this device.
-    private var binding: HotkeyBinding? {
-        store.hotkeyBindings.first { $0.deviceUID == device.uid }
+    private var binding: HotkeyBinding? { store.hotkeyBindings.first { $0.deviceUID == device.uid } }
+    private var usesHardware: Bool { device.isVolumeSettable }
+    private var currentLevel: Float {
+        usesHardware ? (device.hardwareVolume ?? 1) : store.router.deviceSoftwareVolume(forUID: device.uid)
     }
 
-    /// Whether the header controls the device's hardware volume (settable device) or the
-    /// per-device software multiplier (the hotkey fallback for devices with none).
-    private var usesHardware: Bool { device.isVolumeSettable }
-
-    /// The value the slider should currently show: hardware volume for a settable device,
-    /// else the per-device software multiplier (read through the router so SwiftUI tracks it).
-    private var currentLevel: Float {
-        usesHardware ? (device.hardwareVolume ?? 1)
-                     : store.router.deviceSoftwareVolume(forUID: device.uid)
+    private var detail: String {
+        var parts = ["\(routeCount) app\(routeCount == 1 ? "" : "s")"]
+        if device.nominalSampleRate > 0 {
+            parts.append(String(format: "%g kHz", (device.nominalSampleRate / 100).rounded() / 10))
+        }
+        if device.uid == store.systemOutputUID { parts.append("System output") }
+        return parts.joined(separator: " · ")
     }
 
     var body: some View {
-        HStack(spacing: 8) {
-            Image(systemName: deviceSymbol(for: device.transportType))
-                .font(.callout)
-                .foregroundStyle(Brand.accent)
-                .frame(width: 18)
-            Text(device.name)
-                .font(.subheadline.weight(.semibold))
-            if let binding { hotkeyTag(binding) }
+        HStack(spacing: 12) {
+            IconTile(symbol: deviceSymbol(for: device.transportType), tint: Brand.accent, size: 36, filled: true)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 6) {
+                    Text(device.name).font(.system(size: 14.5, weight: .semibold)).lineLimit(1)
+                    if let binding {
+                        Tag(text: binding.modifier.label, symbol: "keyboard", tint: Brand.accent)
+                            .help("\(binding.modifier.label) + the volume keys control \(device.name).")
+                    }
+                }
+                Text(detail).font(.caption).foregroundStyle(.secondary)
+            }
             Spacer(minLength: 12)
-            volumeControl
+            VStack(alignment: .trailing, spacing: 3) {
+                CapsuleSlider(value: $level, height: 22, accessibilityLabel: "\(device.name) volume")
+                    .frame(width: 168)
+                Text(usesHardware ? "Device volume" : "Device volume · software")
+                    .font(.system(size: 9.5, weight: .semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .help(usesHardware
+                  ? "Hardware volume for \(device.name) — what the bound volume keys turn. App sliders below mix each app on top."
+                  : "\(device.name) has no adjustable hardware volume, so this scales every app sent to it in software.")
         }
-        .padding(.horizontal, 4)
         .onAppear {
-            // Arm the echo flag only when the assignment will actually fire onChange —
-            // if the values already match, no echo arrives to clear it, and the armed
-            // flag would swallow the user's first real adjustment.
             if abs(level - currentLevel) > 0.0001 { syncing = true; level = currentLevel }
         }
         .onChange(of: currentLevel) { _, newValue in
             if abs(newValue - level) > 0.0001 { syncing = true; level = newValue }
         }
         .onChange(of: level) { _, newValue in
-            if syncing { syncing = false; return }   // echo of an external/optimistic update
+            if syncing { syncing = false; return }
             store.setDeviceVolume(uid: device.uid, to: newValue)
         }
     }
-
-    /// A "Device volume" label + speaker glyph + slider + percent readout (issue #47 —
-    /// previously the label existed only for VoiceOver, so this slider read as unlabeled
-    /// next to the per-app route sliders). The help text explains hardware vs software
-    /// behavior.
-    private var volumeControl: some View {
-        HStack(spacing: 8) {
-            Text("Device volume")
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            Image(systemName: level == 0 ? "speaker.slash.fill"
-                  : (level < 0.5 ? "speaker.wave.1.fill" : "speaker.wave.2.fill"))
-                .font(.caption)
-                .foregroundStyle(.secondary)
-                .frame(width: 16)
-            Slider(value: $level, in: 0...1)
-                .frame(width: 120)
-                .accessibilityLabel("\(device.name) volume")
-                .accessibilityValue("\(Int((level * 100).rounded()))%")
-            Text("\(Int((level * 100).rounded()))%")
-                .font(.caption.monospacedDigit())
-                .foregroundStyle(.secondary)
-                .frame(width: 40, alignment: .trailing)
-        }
-        .help(usesHardware
-              ? "Hardware volume for \(device.name) — the device the bound volume keys turn."
-              : "\(device.name) exposes no adjustable hardware volume, so this scales every route sent to it in software.")
-    }
-
-    /// Inline tag naming the modifier whose volume keys control this device, so the header
-    /// ties the hotkey story to a visible knob.
-    private func hotkeyTag(_ binding: HotkeyBinding) -> some View {
-        HStack(spacing: 3) {
-            Image(systemName: "keyboard")
-            Text(binding.modifier.label)
-        }
-        .font(.caption2.weight(.medium))
-        .foregroundStyle(Brand.accent)
-        .padding(.horizontal, 7).padding(.vertical, 2)
-        .background(Brand.wash(Brand.accent, 0.14), in: Capsule())
-        .help("\(binding.modifier.label) + the volume keys control \(device.name)'s volume.")
-        .accessibilityLabel("\(binding.modifier.label) volume keys control \(device.name)")
-    }
 }
 
-/// The bottom group: routes whose output device is currently disconnected, kept visible
-/// (dimmed, control-free) under a "Disconnected" header so they read as parked, not deleted.
-private struct DisconnectedSection: View {
+/// Routes whose output is disconnected: parked, not deleted. They rebuild on reconnect.
+private struct DisconnectedCard: View {
+    @Environment(AppStore.self) private var store
     let routes: [AudioRouter.SuspendedRoute]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                Image(systemName: "exclamationmark.triangle")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .frame(width: 18)
-                Text("Disconnected")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.secondary)
+            HStack(spacing: 10) {
+                IconTile(symbol: "cable.connector.slash", tint: .orange, size: 32)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Waiting for devices").font(.system(size: 14, weight: .semibold))
+                    Text("These routes come back by themselves when their output reconnects.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
             }
-            .padding(.horizontal, 4)
             ForEach(routes) { route in
-                SuspendedRouteRow(route: route)
+                HStack(spacing: 10) {
+                    AppIcon(bundleID: route.bundleID, name: route.displayName, size: 24)
+                        .saturation(0.2).opacity(0.65)
+                    Text(route.displayName).font(.system(size: 13, weight: .medium))
+                    Image(systemName: "arrow.right").font(.caption2).foregroundStyle(.tertiary)
+                    Text(route.deviceName).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    Spacer(minLength: 8)
+                    Button(role: .destructive) {
+                        store.router.removeSuspendedRoute(id: route.id)
+                    } label: {
+                        Image(systemName: "trash")
+                    }
+                    .buttonStyle(.borderless)
+                    .help("Remove route")
+                    .accessibilityLabel("Remove route for \(route.displayName)")
+                }
+                .padding(.horizontal, 10).padding(.vertical, 7)
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.primary.opacity(0.04)))
             }
+        }
+        .padding(16)
+        .background {
+            let shape = RoundedRectangle(cornerRadius: Brand.radiusCard, style: .continuous)
+            shape.strokeBorder(Color.orange.opacity(0.35), style: StrokeStyle(lineWidth: 1, dash: [5, 4]))
         }
     }
 }
 
-/// Shared header for the detail panes: title, subtitle, and an optional trailing
-/// accessory (e.g. the "Add App" button).
-struct PaneHeader<Accessory: View>: View {
-    let title: String
-    let subtitle: String
-    @ViewBuilder var accessory: Accessory
-
-    init(title: String, subtitle: String, @ViewBuilder accessory: () -> Accessory = { EmptyView() }) {
-        self.title = title
-        self.subtitle = subtitle
-        self.accessory = accessory()
-    }
-
-    var body: some View {
-        HStack(alignment: .center) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.system(size: 22, weight: .bold))
-                Text(subtitle).font(.callout).foregroundStyle(.secondary)
-            }
-            Spacer()
-            accessory
-        }
-        .padding(20)
-    }
-}
-
-/// One editable route card.
-///
-/// Issue #51 — progressive disclosure. The row packed ~14 equal-weight controls inline,
-/// which read as overwhelming for a first-time user. The card now has two tiers:
-/// - **Collapsed (always visible)**: app identity, the primary device picker, mute,
-///   play/pause (when the app supports it), the volume slider + meter, and the status
-///   badges (activity, duck, and — new here — compact indicators for any *active*
-///   advanced state, so boost/tuning/secondary-output/recording are never silently
-///   hidden just because the disclosure is closed).
-/// - **Expanded (behind the chevron, `expanded` @State)**: the "Allow 200%" boost
-///   checkbox, the Balance & EQ button, the secondary-output picker, and the record
-///   control — the controls a power user reaches for occasionally, not every row read.
-/// `expanded` is plain per-row `@State`; SwiftUI keys row identity off the `ForEach`'s
-/// `id` (the route's `Identifiable` conformance), so list reuse doesn't bleed the
-/// expanded/collapsed flag between different routes.
-private struct RouteRow: View {
+/// One app's channel strip. Line one: identity, live status, and the output chip. Line
+/// two: the capsule fader (its speaker glyph mutes). Everything a power user reaches for
+/// occasionally (balance & EQ, a second output, recording, 200% boost, removal) sits in the
+/// "…" menu; any of those that is *active* shows as a tag so it is never hidden.
+private struct ChannelStrip: View {
     @Environment(AppStore.self) private var store
     let route: AudioRouter.ActiveRoute
+    let highlighted: Bool
 
     @State private var volume: Float = 1.0
-    @State private var deviceUID: String = ""
-    @State private var hovering = false
     @State private var showingTuning = false
-    /// Whether the advanced-controls disclosure (boost / tuning / secondary output /
-    /// record) is open for this row. Starts collapsed for every route.
-    @State private var expanded = false
-    /// True while we mirror an external value into `volume`, so the live-write
-    /// onChange skips the echo and only user gestures reach the engine.
+    @State private var hovering = false
+    /// True while an external value is mirrored into `volume`, so only gestures reach the engine.
     @State private var syncing = false
 
-    /// Whether this route applies any hidden processing (off-center balance or an engaged
-    /// EQ), surfaced as a row badge so the effect isn't invisible — the same idiom as the
-    /// duck/mute badges.
     private var hasTuning: Bool { abs(route.balance) > 0.001 || route.eqEnabled }
-
-    /// Mute is a first-class route flag (see `AudioRouter.setMuted`), distinct from a
-    /// 0% slider — so muting keeps the slider value and unmuting restores it exactly.
-    private var isMuted: Bool { route.isMuted }
-
-    /// The mute button's tooltip (issue #55). For the same apps that get a Play/Pause
-    /// button (`MediaControl.canControlPlayback`), mute is just mute. For everything
-    /// else — the vast majority, since macOS has no general per-app transport API —
-    /// mute is explained as the *only* available control, so it doesn't read as a
-    /// missing Play/Pause. Keyed off the same `MediaControl` gate the button above uses
-    /// so the two surfaces can't disagree.
-    private var muteHelp: String {
-        if isMuted { return "Unmute" }
-        return MediaControl.canControlPlayback(bundleID: route.bundleID)
-            ? "Mute"
-            : "This app can't be paused from outside; mute silences the route."
-    }
-
-    /// The picker token representing this route's *current* target: the "System Default"
-    /// sentinel when it follows the default, else the concrete device UID. Used to seed
-    /// the picker and to detect a real (user-driven) change, so re-resolving the default
-    /// under a follow route doesn't read as a retarget.
+    private var isRecording: Bool { store.isRecording(route) }
     private var currentSelectionToken: String {
         route.followsSystemDefault ? RouteConfig.systemDefaultUID : route.targetDevice.uid
     }
 
-    /// Whether this route is currently recording (issue #28).
-    private var isRecording: Bool { store.isRecording(route) }
+    /// Issue #55: for apps that can't be paused, say that mute is the only control.
+    private var muteHelp: String {
+        if route.isMuted { return "Unmute" }
+        return MediaControl.canControlPlayback(bundleID: route.bundleID)
+            ? "Mute" : "This app can't be paused from outside; mute silences the route."
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            header
-            essentialControls
-            if expanded {
-                advancedControls
+        VStack(alignment: .leading, spacing: 9) {
+            HStack(spacing: 12) {
+                AppIconHalo(bundleID: route.bundleID, name: route.displayName, engine: route.engine,
+                            size: 30, dimmed: !store.isAppRunning(route))
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 6) {
+                        Text(route.displayName)
+                            .font(.system(size: 13.5, weight: .semibold))
+                            .lineLimit(1)
+                        statusTags
+                    }
+                    activityLine
+                }
+                Spacer(minLength: 8)
+                if let info = store.router.activeRecordings[route.appIdentifier] {
+                    recordingPill(info)
+                }
+                outputChip
+                if MediaControl.canControlPlayback(bundleID: route.bundleID) {
+                    roundButton("playpause.fill", help: "Play or pause \(MediaControl.playerName(bundleID: route.bundleID) ?? route.displayName)") {
+                        store.togglePlayback(for: route)
+                    }
+                }
+                moreMenu
             }
+            CapsuleSlider(value: $volume, range: 0...(route.allowBoost ? 2 : 1), height: 26,
+                          muted: route.isMuted, dimmed: route.isDucked,
+                          onToggleMute: { store.router.setMuted(for: route.appIdentifier, to: !route.isMuted) },
+                          muteHelp: muteHelp,
+                          accessibilityLabel: "\(route.displayName) volume") { editing in
+                if !editing { store.router.setVolume(for: route.appIdentifier, to: volume, persist: true) }
+            }
+            .padding(.leading, 42)
+            .help("Lowering volume is clean; boosting above 100% can clip loud tracks.")
         }
-        .brandCard(hovering: hovering)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(
+            Rectangle().fill(highlighted ? Brand.accent.opacity(0.12) : hovering ? Color.primary.opacity(0.025) : .clear)
+        )
         .onHover { hovering = $0 }
         .onAppear {
             if route.volume != volume { syncing = true }
             volume = route.volume
-            deviceUID = currentSelectionToken
         }
         .onChange(of: route.volume) { _, newValue in
             if abs(newValue - volume) > 0.0001 { syncing = true; volume = newValue }
         }
         .onChange(of: volume) { _, newValue in
-            if syncing { syncing = false; return }   // echo of an external/programmatic set
+            if syncing { syncing = false; return }
             store.router.setVolume(for: route.appIdentifier, to: newValue, persist: false)
         }
     }
 
-    /// Identity + status badges + the primary device picker + the disclosure toggle.
-    /// Always visible. Badges include the compact "active but collapsed" indicators
-    /// (boost/secondary/recording) so an engaged advanced control is never invisible
-    /// just because the disclosure is closed.
-    private var header: some View {
-        HStack(spacing: 12) {
-            iconTile
-            VStack(alignment: .leading, spacing: 2) {
-                Text(route.displayName).font(.headline)
-                // Bundle ID as a subtitle, but only when it adds info — skip it when
-                // the title is itself the bundle ID (unresolvable app) to avoid a dupe.
-                if let bundle = route.bundleID, bundle != route.displayName {
-                    Text(bundle).font(.caption).foregroundStyle(.tertiary).lineLimit(1)
-                }
-            }
-            if route.isDucked { duckedBadge }
-            if hasTuning { tuningBadge }
-            if route.allowBoost { boostBadge }
-            secondaryBadge
-            activityBadge
-            recordingBadge
-            Spacer(minLength: 8)
-            if deviceSoftwareVolume < 1.0 { deviceVolumeChip }
-            outputPicker
-            disclosureButton
-            removeButton
-        }
-    }
+    // MARK: Status
 
-    /// Mute, play/pause, the volume slider + meter, and the percent readout — the
-    /// controls every route needs on every glance, kept out of the disclosure.
-    private var essentialControls: some View {
-        HStack(spacing: 12) {
-            if MediaControl.canControlPlayback(bundleID: route.bundleID) {
-                Button { store.togglePlayback(for: route) } label: {
-                    Image(systemName: "playpause.fill")
-                        .foregroundStyle(.secondary)
-                        .frame(width: 18)
-                }
-                .buttonStyle(.borderless)
-                .help("Play or pause \(MediaControl.playerName(bundleID: route.bundleID) ?? route.displayName)")
-                .accessibilityLabel("Play or pause \(route.displayName)")
-            }
-
-            Button { store.router.setMuted(for: route.appIdentifier, to: !isMuted) } label: {
-                Image(systemName: isMuted ? "speaker.slash.fill" : "speaker.fill")
-                    .foregroundStyle(isMuted ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
-                    .frame(width: 18)
-            }
-            .buttonStyle(.borderless)
-            .help(muteHelp)
-            .accessibilityLabel(isMuted ? "Unmute \(route.displayName)" : "Mute \(route.displayName)")
-
-            // Slider and live meter share a column so both align to the same
-            // left/right edges, framed by the speaker button and % readout.
-            // The slider tops out at 100% unless this app has boost enabled.
-            VStack(spacing: 8) {
-                Slider(value: $volume, in: 0...(route.allowBoost ? Float(2) : Float(1))) { editing in
-                    if !editing { store.router.setVolume(for: route.appIdentifier, to: volume, persist: true) }
-                }
-                .help("Lowering volume is lossless-clean; boosting above 100% can clip loud tracks.")
-                .accessibilityLabel("\(route.displayName) volume")
-                .accessibilityValue("\(Int((volume * 100).rounded()))%")
-                MeterBar(engine: route.engine, height: 3)
-            }
-            .opacity(isMuted ? 0.45 : (route.isDucked ? 0.7 : 1))
-
-            Text("\(Int((volume * 100).rounded()))%")
-                .font(.callout.monospacedDigit().weight(.medium))
-                .foregroundStyle(volume > 1.0 ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
-                .frame(width: 48, alignment: .trailing)
-        }
-    }
-
-    /// Behind the disclosure chevron (issue #51): Balance & EQ, the secondary-output
-    /// picker, the full record control, and the "Allow 200%" boost checkbox. All four
-    /// still function exactly as before — only their default visibility moved.
-    private var advancedControls: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Divider()
-            HStack(spacing: 16) {
-                tuningButton
-                secondaryPicker
-                Spacer(minLength: 8)
-                recordControl
-            }
-            Toggle(isOn: Binding(
-                get: { route.allowBoost },
-                set: { store.router.setBoostAllowed(for: route.appIdentifier, $0) }
-            )) {
-                Text("Allow 200%")
-            }
-            .toggleStyle(.checkbox)
-            .help("Let this app exceed 100%, up to 200%. Boosting above 100% can clip loud audio.")
-            .fixedSize()
-        }
-    }
-
-    /// Toggles the advanced-controls disclosure. Chevron rotates to point down when open;
-    /// tinted accent while open so the row visibly reflects its own state.
-    private var disclosureButton: some View {
-        Button {
-            withAnimation(.easeInOut(duration: 0.15)) { expanded.toggle() }
-        } label: {
-            Image(systemName: "chevron.right")
-                .rotationEffect(.degrees(expanded ? 90 : 0))
-                .foregroundStyle(expanded ? AnyShapeStyle(Brand.accent) : AnyShapeStyle(.secondary))
-                .frame(width: 14)
-        }
-        .buttonStyle(.borderless)
-        .help(expanded ? "Hide advanced controls" : "Show advanced controls: boost, balance & EQ, second output, recording")
-        .accessibilityLabel(expanded ? "Hide advanced controls for \(route.displayName)" : "Show advanced controls for \(route.displayName)")
-    }
-
-    /// The record / stop toggle. Red while recording, with a live elapsed-time readout beside
-    /// it. Capture is post-EQ / pre-gain, so EQ and balance are baked into the file but the
-    /// volume slider, mute, and duck are not — spelled out in the help text so a
-    /// muted-but-recording route isn't a surprise, and the destination folder is named.
     @ViewBuilder
-    private var recordControl: some View {
-        HStack(spacing: 6) {
-            Button { store.toggleRecording(route) } label: {
-                HStack(spacing: 4) {
-                    Image(systemName: isRecording ? "stop.circle.fill" : "record.circle")
-                        .foregroundStyle(isRecording ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
-                    // A visible "Record" label while idle so the control isn't an
-                    // easy-to-miss bare glyph (issue #49). While recording, the label is
-                    // dropped in favour of the live elapsed readout beside it.
-                    if !isRecording {
-                        Text("Record").font(.caption)
-                    }
-                }
-            }
-            .buttonStyle(.borderless)
-            .help(isRecording
-                  ? "Stop recording and save the file to Music/Audio Router Recordings."
-                  : "Record this app's audio to a 32-bit float CAF in Music/Audio Router Recordings. EQ and balance are captured; the volume slider, mute, and ducking are not.")
-            .accessibilityLabel(isRecording ? "Stop recording \(route.displayName)" : "Record \(route.displayName)")
+    private var statusTags: some View {
+        if route.isDucked {
+            Tag(text: "Ducked", symbol: "speaker.wave.1.fill", tint: Brand.accent)
+                .help("Lowered to make room for a call. Restores when the call ends.")
+        }
+        if hasTuning {
+            Tag(text: route.eqEnabled && abs(route.balance) > 0.001 ? "EQ · Pan" : (route.eqEnabled ? "EQ" : "Pan"),
+                symbol: "tuningfork", tint: Brand.accent)
+                .help("Custom balance and/or EQ. Open … › Balance & EQ to adjust.")
+        }
+        if route.allowBoost {
+            Tag(text: "200%", symbol: "arrow.up", tint: .orange)
+                .help("This app can go up to 200%. Boosting can clip loud audio.")
+        }
+        if let intentUID = route.secondaryIntentUID {
+            let connected = route.secondaryDevice != nil
+            let name = route.secondaryDevice?.name ?? route.secondaryIntentName ?? intentUID
+            Tag(text: "+ \(name)", tint: connected ? Brand.signal : .orange)
+                .help(connected ? "Also playing on \(name)." : "\(name) is disconnected; it re-attaches when it returns.")
+        }
+    }
 
-            if let info = store.router.activeRecordings[route.appIdentifier] {
-                // Tick the elapsed readout once a second off the recording's start time.
+    /// The app's state in words, never by reading the meter (issue #45/#62).
+    @ViewBuilder
+    private var activityLine: some View {
+        if store.isRouteCaptureDead(route) {
+            Label("No signal — a Bluetooth format change may have broken the tap. Re-add if this stays.",
+                  systemImage: "waveform.slash")
+                .font(.caption).foregroundStyle(.orange).lineLimit(1)
+                .help("The app is playing but the route captures nothing. An automatic rebuild was attempted; if this stays, remove and re-add the route.")
+        } else if !store.isAppRunning(route) {
+            Text("Not open · starts when the app plays")
+                .font(.caption).foregroundStyle(.tertiary)
+        } else if !store.isAppProducingAudio(route) {
+            Text("Open · silent right now")
+                .font(.caption).foregroundStyle(.secondary)
+        } else {
+            HStack(spacing: 5) {
+                Circle().fill(Brand.signal).frame(width: 6, height: 6)
+                Text(route.isMuted ? "Playing · muted" : "Playing")
+            }
+            .font(.caption.weight(.medium))
+            .foregroundStyle(route.isMuted ? Color.orange : Brand.signal)
+        }
+    }
+
+    // MARK: Controls
+
+    private func roundButton(_ symbol: String, help: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 11, weight: .bold))
+                .foregroundStyle(.secondary)
+                .frame(width: 28, height: 28)
+                .background(Circle().fill(Color.primary.opacity(0.07)))
+        }
+        .buttonStyle(.plain)
+        .help(help)
+        .accessibilityLabel(help)
+    }
+
+    private func recordingPill(_ info: AudioRouter.RecordingInfo) -> some View {
+        Button { store.toggleRecording(route) } label: {
+            HStack(spacing: 5) {
+                Circle().fill(.red).frame(width: 7, height: 7)
                 TimelineView(.periodic(from: info.startedAt, by: 1)) { context in
                     Text(Self.elapsed(from: info.startedAt, to: context.date))
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(.red)
                 }
-                .accessibilityLabel("Recording time")
-
-                // The writer fell behind the RT producer and had to drop frames (disk too slow),
-                // so the file has gaps. Flag it rather than let the capture look clean.
                 if info.droppedFrames > 0 {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .font(.caption)
-                        .foregroundStyle(.orange)
+                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                         .help("\(info.droppedFrames) frames dropped — disk too slow")
-                        .accessibilityLabel("Warning: \(info.droppedFrames) frames dropped, disk too slow")
+                }
+                Image(systemName: "stop.fill").font(.system(size: 8, weight: .bold))
+            }
+            .font(.system(size: 11, weight: .semibold, design: .rounded).monospacedDigit())
+            .foregroundStyle(.red)
+            .padding(.horizontal, 9).padding(.vertical, 4)
+            .background(Capsule().fill(.red.opacity(0.12)))
+        }
+        .buttonStyle(.plain)
+        .help("Stop recording and save the file to Music/Audio Router Recordings.")
+        .accessibilityLabel("Stop recording \(route.displayName)")
+    }
+
+    private var outputChip: some View {
+        Menu {
+            Picker("Output", selection: Binding(
+                get: { currentSelectionToken },
+                set: { retarget(to: $0) })) {
+                Label(route.followsSystemDefault ? "System Default · \(route.targetDevice.name)" : "System Default",
+                      systemImage: "circle.dotted")
+                    .tag(RouteConfig.systemDefaultUID)
+                Divider()
+                ForEach(store.devices, id: \.uid) { device in
+                    Label(device.name, systemImage: deviceSymbol(for: device.transportType)).tag(device.uid)
                 }
             }
-        }
-    }
-
-    /// `M:SS` (or `H:MM:SS` past an hour) elapsed between two dates.
-    private static func elapsed(from start: Date, to now: Date) -> String {
-        let total = max(0, Int(now.timeIntervalSince(start)))
-        let h = total / 3600, m = (total % 3600) / 60, s = total % 60
-        return h > 0 ? String(format: "%d:%02d:%02d", h, m, s) : String(format: "%d:%02d", m, s)
-    }
-
-    /// Splits the old single "Waiting to play" badge (issue #45) into the two states it was
-    /// conflating: the app isn't open yet vs. the app is open but not currently producing
-    /// audio (e.g. paused). Neither trigger reads `engine.currentLevel` — see
-    /// `AppStore.isAppProducingAudio`.
-    @ViewBuilder
-    private var activityBadge: some View {
-        if store.isRouteCaptureDead(route) {
-            // The app is playing but the tap is capturing nothing (issue #62) — supersedes the
-            // reassuring "Silent" badge, which would otherwise mislead about a dead route.
-            noSignalBadge
-        } else if !store.isAppRunning(route) {
-            notOpenBadge
-        } else if !store.isAppProducingAudio(route) {
-            silentBadge
-        }
-    }
-
-    /// Shown when the route is producing audio yet the engine captures only silence — the known
-    /// Bluetooth-format-renegotiation dead-route case (issue #62). Warning-coloured because,
-    /// unlike "Silent", it is not self-healing on its own: the router attempts one automatic
-    /// rebuild, and if that doesn't clear it the badge stays and remove/re-add is the fix.
-    private var noSignalBadge: some View {
-        HStack(spacing: 4) {
-            Image(systemName: "waveform.slash")
-            Text("No signal")
-        }
-        .font(.caption2.weight(.medium))
-        .foregroundStyle(.orange)
-        .padding(.horizontal, 7).padding(.vertical, 2)
-        .background(Brand.wash(.orange, 0.14), in: Capsule())
-        .help("This app is playing but the route is capturing nothing — usually a Bluetooth audio-format change. An automatic rebuild was attempted; if the badge stays, remove and re-add the route.")
-    }
-
-    private var notOpenBadge: some View {
-        HStack(spacing: 4) {
-            Image(systemName: "moon.zzz")
-            Text("App not open")
-        }
-        .font(.caption2.weight(.medium))
-        .foregroundStyle(.secondary)
-        .padding(.horizontal, 7).padding(.vertical, 2)
-        .background(Brand.wash(.secondary, 0.12), in: Capsule())
-        .help("The app isn't running yet. The route activates when it launches and plays audio.")
-    }
-
-    private var silentBadge: some View {
-        HStack(spacing: 4) {
-            Image(systemName: "pause.circle")
-            Text("Silent")
-        }
-        .font(.caption2.weight(.medium))
-        .foregroundStyle(.secondary)
-        .padding(.horizontal, 7).padding(.vertical, 2)
-        .background(Brand.wash(.secondary, 0.12), in: Capsule())
-        .help("The app is running but isn't producing audio right now. This route resumes automatically once it plays.")
-    }
-
-    /// Badge shown while the focus flow has transiently lowered this route to make
-    /// room for a call. Distinct from mute (still audible), so the row doesn't read
-    /// as broken.
-    private var duckedBadge: some View {
-        HStack(spacing: 4) {
-            Image(systemName: "speaker.wave.1.fill")
-            Text("Ducked")
-        }
-        .font(.caption2.weight(.medium))
-        .foregroundStyle(Brand.accent)
-        .padding(.horizontal, 7).padding(.vertical, 2)
-        .background(Brand.wash(Brand.accent, 0.14), in: Capsule())
-        .help("Temporarily lowered to make room for a call. Restores automatically when the call ends.")
-    }
-
-    /// Badge shown when "Allow 200%" is on — the boost checkbox itself lives behind the
-    /// disclosure (issue #51), so this is the collapsed-card proof that the ceiling is
-    /// raised, independent of whether the slider is currently above 100%.
-    private var boostBadge: some View {
-        HStack(spacing: 4) {
-            Image(systemName: "arrow.up.circle")
-            Text("Boost")
-        }
-        .font(.caption2.weight(.medium))
-        .foregroundStyle(Brand.accent)
-        .padding(.horizontal, 7).padding(.vertical, 2)
-        .background(Brand.wash(Brand.accent, 0.14), in: Capsule())
-        .help("This route can exceed 100%, up to 200%. Adjust in the advanced controls.")
-    }
-
-    /// Badge naming the second output device when one is set, so a multi-output route stays
-    /// visible on the collapsed card even though the picker that manages it lives behind the
-    /// disclosure (issue #51). Orange (matching the picker's own disconnected styling) when
-    /// the secondary is currently unreachable.
-    @ViewBuilder
-    private var secondaryBadge: some View {
-        if let intentUID = route.secondaryIntentUID {
-            let isConnected = route.secondaryDevice != nil
-            let name = route.secondaryDevice?.name ?? route.secondaryIntentName ?? intentUID
-            HStack(spacing: 4) {
-                Image(systemName: "rectangle.on.rectangle")
-                Text(name).lineLimit(1)
-            }
-            .font(.caption2.weight(.medium))
-            .foregroundStyle(isConnected ? AnyShapeStyle(Brand.accent) : AnyShapeStyle(.orange))
-            .padding(.horizontal, 7).padding(.vertical, 2)
-            .background(Brand.wash(isConnected ? Brand.accent : .orange, 0.14), in: Capsule())
-            .help(isConnected
-                  ? "Also playing on \(name). Manage in the advanced controls."
-                  : "Second output \(name) is disconnected; it re-attaches when reconnected.")
-        }
-    }
-
-    /// Compact recording control shown on the collapsed card while recording (icon + live
-    /// elapsed), so an active capture is both visible AND stoppable without expanding the
-    /// disclosure — where the full Record/Stop button lives — which pane-switching resets
-    /// (issue #51). It's a Stop button (`stop.fill`) reusing the same `toggleRecording`
-    /// stop/finalize path (incl. its saved-file banner) as `recordControl`.
-    @ViewBuilder
-    private var recordingBadge: some View {
-        if let info = store.router.activeRecordings[route.appIdentifier] {
-            Button { store.toggleRecording(route) } label: {
-                HStack(spacing: 4) {
-                    Image(systemName: "stop.fill")
-                    TimelineView(.periodic(from: info.startedAt, by: 1)) { context in
-                        Text(Self.elapsed(from: info.startedAt, to: context.date))
-                    }
-                    if info.droppedFrames > 0 {
-                        Image(systemName: "exclamationmark.triangle.fill")
-                            .foregroundStyle(.orange)
-                            .help("\(info.droppedFrames) frames dropped — disk too slow")
-                    }
-                }
-                .font(.caption2.weight(.medium).monospacedDigit())
-                .foregroundStyle(.red)
-                .padding(.horizontal, 7).padding(.vertical, 2)
-                .background(Brand.wash(.red, 0.12), in: Capsule())
-            }
-            .buttonStyle(.borderless)
-            .help("Stop recording and save the file to Music/Audio Router Recordings.")
-            .accessibilityLabel("Stop recording \(route.displayName)")
-        }
-    }
-
-    /// The per-device software-volume multiplier (the hotkey fallback for devices with
-    /// no settable hardware volume). Read through the router so SwiftUI tracks changes.
-    private var deviceSoftwareVolume: Float {
-        store.router.deviceSoftwareVolume(forUID: route.targetDevice.uid)
-    }
-
-    /// Surfaces a per-device software volume below 100% — otherwise it silently scales
-    /// this route's output under a slider that still reads its own value.
-    private var deviceVolumeChip: some View {
-        Text("Device \(Int((deviceSoftwareVolume * 100).rounded()))%")
-            .font(.caption2.monospacedDigit().weight(.medium))
-            .foregroundStyle(.secondary)
-            .padding(.horizontal, 7).padding(.vertical, 2)
-            .background(Brand.wash(.secondary, 0.12), in: Capsule())
-            .help("This output device's volume is lowered by the volume-key hotkeys, so it scales every route sent to it on top of the slider above.")
-    }
-
-    private var iconTile: some View {
-        AppIcon(bundleID: route.bundleID, name: route.displayName, size: 30)
-            .padding(7)
-            .background(Brand.wash(.primary, 0.05),
-                        in: RoundedRectangle(cornerRadius: Brand.radiusControl, style: .continuous))
-    }
-
-    private var removeButton: some View {
-        Button(role: .destructive) {
-            store.removeRoute(route)
+            .pickerStyle(.inline)
         } label: {
-            Image(systemName: "trash")
+            HStack(spacing: 5) {
+                Image(systemName: route.followsSystemDefault ? "circle.dotted" : deviceSymbol(for: route.targetDevice.transportType))
+                    .font(.system(size: 10, weight: .semibold))
+                Text(route.followsSystemDefault ? "System Default" : route.targetDevice.name)
+                    .font(.system(size: 11.5, weight: .medium))
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.system(size: 7.5, weight: .bold)).opacity(0.55)
+            }
+            .foregroundStyle(.primary.opacity(0.85))
+            .padding(.horizontal, 10).padding(.vertical, 5)
+            .background(Capsule().fill(Color.primary.opacity(0.07)))
         }
-        .buttonStyle(.borderless)
-        .help("Remove route")
-        .accessibilityLabel("Remove route for \(route.displayName)")
+        .chromelessMenu()
+        .menuIndicator(.hidden)
+        .frame(maxWidth: 190)
+        .fixedSize(horizontal: true, vertical: false)
+        .help(route.deviceLabel)
+        .accessibilityLabel("Output for \(route.displayName)")
     }
 
-    /// Opens the balance + EQ editor. Tinted when any tuning is active so the entry point
-    /// itself reflects that the route is being shaped. Lives in the advanced-controls
-    /// disclosure (issue #51), which has room for a text label alongside the glyph — the
-    /// collapsed card instead shows `tuningBadge` when tuning is active.
-    private var tuningButton: some View {
-        Button { showingTuning = true } label: {
-            HStack(spacing: 6) {
-                // "tuningfork" — distinct from the "slider.horizontal.3" glyph the menu bar's
-                // "Open Audio Router" row uses (issue #58a, duplicate-symbol cleanup).
-                Image(systemName: "tuningfork")
-                Text("Balance & EQ").font(.caption)
+    private var moreMenu: some View {
+        Menu {
+            Button {
+                showingTuning = true
+            } label: {
+                Label("Balance & EQ…", systemImage: "tuningfork")
             }
-            .foregroundStyle(hasTuning ? AnyShapeStyle(Brand.accent) : AnyShapeStyle(.secondary))
+            Menu {
+                Picker("Also Play On", selection: Binding(
+                    get: { route.secondaryIntentUID ?? "" },
+                    set: { setSecondary($0.isEmpty ? nil : $0) })) {
+                    Text("None").tag("")
+                    Divider()
+                    ForEach(store.devices.filter { $0.uid != route.targetDevice.uid }, id: \.uid) { device in
+                        Text(device.name).tag(device.uid)
+                    }
+                    // A disconnected secondary isn't in `store.devices`; keep it selectable.
+                    if let intentUID = route.secondaryIntentUID, route.secondaryDevice == nil {
+                        Text("\(route.secondaryIntentName ?? intentUID) (disconnected)").tag(intentUID)
+                    }
+                }
+                .pickerStyle(.inline)
+            } label: {
+                Label("Also Play On", systemImage: "rectangle.on.rectangle")
+            }
+            Toggle(isOn: Binding(get: { route.allowBoost },
+                                 set: { store.router.setBoostAllowed(for: route.appIdentifier, $0) })) {
+                Label("Allow up to 200%", systemImage: "arrow.up.circle")
+            }
+            Divider()
+            Button {
+                store.toggleRecording(route)
+            } label: {
+                Label(isRecording ? "Stop Recording" : "Record to File…",
+                      systemImage: isRecording ? "stop.circle" : "record.circle")
+            }
+            .help("32-bit float CAF in Music/Audio Router Recordings. EQ and balance are captured; volume, mute, and ducking are not.")
+            Divider()
+            Button(role: .destructive) {
+                store.removeRoute(route)
+            } label: {
+                Label("Remove Route", systemImage: "trash")
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.system(size: 12, weight: .bold))
+                .foregroundStyle(.secondary)
+                .frame(width: 28, height: 28)
+                .background(Circle().fill(Color.primary.opacity(0.07)))
         }
-        .buttonStyle(.borderless)
-        .help("Balance & EQ")
-        .accessibilityLabel("Balance and equalizer for \(route.displayName)")
+        .chromelessMenu()
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help("Balance & EQ, a second output, recording, boost, remove")
+        .accessibilityLabel("More for \(route.displayName)")
         .popover(isPresented: $showingTuning, arrowEdge: .bottom) {
             RouteTuningPopover(route: route)
                 .environment(store)
@@ -941,111 +692,26 @@ private struct RouteRow: View {
         }
     }
 
-    /// Badge shown when balance is off-center or the EQ is engaged, so hidden processing is
-    /// visible on the row (consistent with the duck/mute badges).
-    private var tuningBadge: some View {
-        HStack(spacing: 4) {
-            Image(systemName: "tuningfork")
-            Text(route.eqEnabled && abs(route.balance) > 0.001 ? "EQ · Pan"
-                 : (route.eqEnabled ? "EQ" : "Pan"))
-        }
-        .font(.caption2.weight(.medium))
-        .foregroundStyle(Brand.accent)
-        .padding(.horizontal, 7).padding(.vertical, 2)
-        .background(Brand.wash(Brand.accent, 0.14), in: Capsule())
-        .help("This route has custom balance and/or EQ. Open the sliders control to adjust.")
+    private static func elapsed(from start: Date, to now: Date) -> String {
+        let total = max(0, Int(now.timeIntervalSince(start)))
+        let h = total / 3600, m = (total % 3600) / 60, s = total % 60
+        return h > 0 ? String(format: "%d:%02d:%02d", h, m, s) : String(format: "%d:%02d", m, s)
     }
 
-    private var outputPicker: some View {
-        HStack(spacing: 6) {
-            Image(systemName: route.followsSystemDefault
-                  ? "circle.dotted" : deviceSymbol(for: route.targetDevice.transportType))
-                .font(.caption).foregroundStyle(Brand.accent)
-            Picker("", selection: $deviceUID) {
-                // "Follow the system default": the route rides wherever the OS sends
-                // sound. When active, the collapsed picker names the resolved device too.
-                Text(route.followsSystemDefault
-                     ? "System Default · \(route.targetDevice.name)" : "System Default")
-                    .tag(RouteConfig.systemDefaultUID)
-                Divider()
-                ForEach(store.devices, id: \.uid) { device in
-                    Text(device.name).tag(device.uid)
-                }
-            }
-            .labelsHidden()
-            .frame(width: 168)
-        }
-        .onChange(of: deviceUID) { _, newUID in
-            guard newUID != currentSelectionToken, !newUID.isEmpty else { return }
-            do {
-                // Carry the secondary INTENT (not the resolved device) so retargeting the primary
-                // while the secondary is disconnected doesn't silently drop the multi-output intent.
-                _ = try store.router.addRoute(appIdentifier: route.appIdentifier, deviceUIDOrName: newUID,
-                                              secondaryDeviceUIDOrName: route.secondaryIntentUID,
-                                              volume: volume, allowBoost: route.allowBoost, muted: route.isMuted)
-            } catch {
-                store.reportRouteError(AppStore.routeErrorMessage(error))
-                deviceUID = currentSelectionToken // revert the picker; the retarget didn't take
-            }
+    /// Retargets the primary output, carrying the secondary INTENT (not the resolved device)
+    /// so a disconnected second output isn't silently dropped.
+    private func retarget(to newUID: String) {
+        guard newUID != currentSelectionToken, !newUID.isEmpty else { return }
+        do {
+            _ = try store.router.addRoute(appIdentifier: route.appIdentifier, deviceUIDOrName: newUID,
+                                          secondaryDeviceUIDOrName: route.secondaryIntentUID,
+                                          volume: volume, allowBoost: route.allowBoost, muted: route.isMuted)
+        } catch {
+            store.reportRouteError(AppStore.routeErrorMessage(error))
         }
     }
 
-    /// The optional SECOND output device (multi-output route, issue #27): a compact menu of the
-    /// other output devices plus "None". Selecting one keeps the primary and adds/removes the
-    /// fan-out via `addRoute`'s retarget path (so volume/boost/mute/tuning carry over). Its
-    /// label names the secondary when set, so the row reads as the "Speakers + AirPods" pair.
-    /// Issue #51: the affordance used to be a bare `plus.circle` glyph when unset, discoverable
-    /// only via hover `.help` — now it carries a visible "Also play on…" text label, matching
-    /// `tuningButton`'s move into the (now roomier) advanced-controls disclosure.
-    private var secondaryPicker: some View {
-        // Drive the menu off the persisted INTENT, not the resolved device, so a disconnected
-        // secondary still shows (checkmarked, labelled "(disconnected)") instead of reading as
-        // "None" — otherwise reopening the menu would look like the second output was dropped.
-        let intentUID = route.secondaryIntentUID
-        let isConnected = route.secondaryDevice != nil
-        let intentName = route.secondaryDevice?.name ?? route.secondaryIntentName ?? intentUID
-        return Menu {
-            Picker("Second output", selection: Binding(
-                get: { intentUID ?? "" },
-                set: { newUID in setSecondary(newUID.isEmpty ? nil : newUID) }
-            )) {
-                Text("None").tag("")
-                Divider()
-                // A device can't be both the primary and the secondary, so exclude the primary.
-                ForEach(store.devices.filter { $0.uid != route.targetDevice.uid }, id: \.uid) { device in
-                    Text(device.name).tag(device.uid)
-                }
-                // A disconnected secondary isn't in `store.devices`, so surface a tagged row for
-                // it — keeping it selected/removable rather than silently falling back to "None".
-                if let intentUID, !isConnected {
-                    Text("\(intentName ?? intentUID) (disconnected)").tag(intentUID)
-                }
-            }
-            .pickerStyle(.inline) // checkmark on the current secondary (or None)
-        } label: {
-            HStack(spacing: 4) {
-                Image(systemName: intentUID == nil ? "plus.circle" : "plus.circle.fill")
-                    .font(.caption)
-                Text(intentUID == nil ? "Also play on…"
-                     : (isConnected ? "Also on \(intentName ?? "")" : "Also on \(intentName ?? "") (disconnected)"))
-                    .font(.caption).lineLimit(1)
-            }
-            .foregroundStyle(intentUID == nil ? AnyShapeStyle(.secondary)
-                             : (isConnected ? AnyShapeStyle(Brand.accent) : AnyShapeStyle(.orange)))
-        }
-        .menuStyle(.borderlessButton)
-        .menuIndicator(.hidden)
-        .fixedSize()
-        .help(intentUID == nil
-              ? "Also play this app on a second output device (e.g. speakers + AirPods)."
-              : (isConnected
-                 ? "Also playing on \(intentName ?? "the second device"). Choose None to stop."
-                 : "Second output \(intentName ?? "device") is disconnected; it re-attaches when reconnected. Choose None to remove."))
-        .accessibilityLabel("Second output device for \(route.displayName)")
-    }
-
-    /// Adds, changes, or clears the route's second output device, preserving the primary
-    /// target and every per-app setting through `addRoute`'s retarget path.
+    /// Adds, changes, or clears the second output, keeping the primary and every setting.
     private func setSecondary(_ uid: String?) {
         do {
             _ = try store.router.addRoute(appIdentifier: route.appIdentifier,
@@ -1058,59 +724,9 @@ private struct RouteRow: View {
     }
 }
 
-/// A configured route whose output device is currently disconnected. Dimmed and
-/// control-free (there is no live engine); it rebuilds automatically when the device
-/// returns, and can be removed outright. See `AudioRouter.suspendedRoutes`.
-private struct SuspendedRouteRow: View {
-    @Environment(AppStore.self) private var store
-    let route: AudioRouter.SuspendedRoute
-    @State private var hovering = false
-
-    var body: some View {
-        HStack(spacing: 12) {
-            AppIcon(bundleID: route.bundleID, name: route.displayName, size: 30)
-                .padding(7)
-                .background(Brand.wash(.primary, 0.05),
-                            in: RoundedRectangle(cornerRadius: Brand.radiusControl, style: .continuous))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(route.displayName).font(.headline)
-                Text(route.deviceName).font(.caption).foregroundStyle(.tertiary).lineLimit(1)
-            }
-            disconnectedBadge
-            Spacer(minLength: 8)
-            Button(role: .destructive) {
-                store.router.removeSuspendedRoute(id: route.id)
-            } label: {
-                Image(systemName: "trash")
-            }
-            .buttonStyle(.borderless)
-            .help("Remove route")
-            .accessibilityLabel("Remove route for \(route.displayName)")
-        }
-        .opacity(0.55)
-        .brandCard(hovering: hovering)
-        .onHover { hovering = $0 }
-    }
-
-    private var disconnectedBadge: some View {
-        HStack(spacing: 4) {
-            Image(systemName: "exclamationmark.triangle.fill")
-            Text("Device disconnected")
-        }
-        .font(.caption2.weight(.medium))
-        .foregroundStyle(.orange)
-        .padding(.horizontal, 7).padding(.vertical, 2)
-        .background(Brand.wash(.orange, 0.14), in: Capsule())
-        .help("This route's output device isn't connected. It resumes automatically when the device is plugged back in.")
-    }
-}
-
-/// The balance + 3-band-EQ editor for one route, shown in a popover. Mirrors the route's
-/// current values into local `@State`, writes live (`persist: false`) while a slider is
-/// dragged, and commits (`persist: true`) on release — the same live-drag/commit split the
-/// volume slider uses. Balance snaps to center within ±0.05; each EQ band snaps to flat
-/// within ±0.5 dB.
-private struct RouteTuningPopover: View {
+/// Balance + 3-band EQ for one route. Writes live (`persist: false`) while dragging and
+/// commits on release. Balance snaps to center within ±0.05; bands snap flat within ±0.5 dB.
+struct RouteTuningPopover: View {
     @Environment(AppStore.self) private var store
     let route: AudioRouter.ActiveRoute
 
@@ -1122,8 +738,12 @@ private struct RouteTuningPopover: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack {
-                Text("Balance & EQ").font(.headline)
+            HStack(spacing: 10) {
+                AppIcon(bundleID: route.bundleID, name: route.displayName, size: 26)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Balance & EQ").font(.system(size: 14, weight: .semibold))
+                    Text(route.displayName).font(.caption).foregroundStyle(.secondary)
+                }
                 Spacer()
                 Button("Reset") { reset() }
                     .buttonStyle(.borderless)
@@ -1131,15 +751,13 @@ private struct RouteTuningPopover: View {
                     .accessibilityLabel("Reset balance and EQ for \(route.displayName)")
             }
 
-            // Balance
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Text("Balance").font(.subheadline.weight(.medium))
-                    Spacer()
+                    SectionLabel("Balance")
                     Text(balanceLabel).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                 }
                 HStack(spacing: 8) {
-                    Text("L").font(.caption).foregroundStyle(.secondary)
+                    Text("L").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                     Slider(value: $balance, in: -1...1) { editing in
                         if !editing {
                             balance = snappedBalance(balance)
@@ -1148,34 +766,35 @@ private struct RouteTuningPopover: View {
                     }
                     .accessibilityLabel("Stereo balance for \(route.displayName)")
                     .accessibilityValue(balanceLabel)
-                    Text("R").font(.caption).foregroundStyle(.secondary)
+                    Text("R").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 }
                 .onChange(of: balance) { _, v in
                     store.router.setBalance(for: route.appIdentifier, to: snappedBalance(v), persist: false)
                 }
             }
 
-            Divider()
-
-            // EQ
-            VStack(alignment: .leading, spacing: 10) {
-                Toggle(isOn: $eqEnabled) {
-                    Text("Equalizer").font(.subheadline.weight(.medium))
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    SectionLabel("Equalizer")
+                    Toggle("", isOn: $eqEnabled)
+                        .toggleStyle(.switch)
+                        .controlSize(.small)
+                        .labelsHidden()
+                        .onChange(of: eqEnabled) { _, _ in applyEQ(persist: true) }
+                        .accessibilityLabel("Enable equalizer for \(route.displayName)")
                 }
-                .toggleStyle(.switch)
-                .onChange(of: eqEnabled) { _, _ in applyEQ(persist: true) }
-                .accessibilityLabel("Enable equalizer for \(route.displayName)")
-
-                // Hz match RouteEngine's fixed band frequencies (low shelf/mid peak/high
-                // shelf @ 250/1000/4000 Hz, `RouteEngine.setEQ`) — issue #58b.
-                bandRow("Low · 250 Hz", $eqLow)
-                bandRow("Mid · 1 kHz", $eqMid)
-                bandRow("High · 4 kHz", $eqHigh)
+                // Hz match RouteEngine's fixed bands (250/1000/4000 Hz) — issue #58b.
+                HStack(alignment: .bottom, spacing: 18) {
+                    bandColumn("Low", "250 Hz", $eqLow)
+                    bandColumn("Mid", "1 kHz", $eqMid)
+                    bandColumn("High", "4 kHz", $eqHigh)
+                }
+                .frame(maxWidth: .infinity)
+                .opacity(eqEnabled ? 1 : 0.45)
             }
-            .opacity(eqEnabled ? 1 : 0.55)
         }
-        .padding(16)
-        .frame(width: 320)
+        .padding(18)
+        .frame(width: 340)
         .onAppear {
             balance = route.balance
             eqEnabled = route.eqEnabled
@@ -1183,22 +802,23 @@ private struct RouteTuningPopover: View {
         }
     }
 
-    /// One EQ band: a labeled −12…+12 dB slider with a live readout. Half-dB step so the
-    /// track lands on clean values; commits on release, writes live while dragging.
-    @ViewBuilder
-    private func bandRow(_ label: String, _ value: Binding<Float>) -> some View {
-        HStack(spacing: 8) {
-            Text(label).font(.caption).frame(width: 68, alignment: .leading)
-            Slider(value: value, in: -12...12, step: 0.5) { editing in
+    /// One band as a vertical fader: −12…+12 dB in half-dB steps.
+    private func bandColumn(_ name: String, _ hz: String, _ value: Binding<Float>) -> some View {
+        VStack(spacing: 6) {
+            Text(value.wrappedValue == 0 ? "0.0" : String(format: "%+.1f", value.wrappedValue))
+                .font(.system(size: 11, weight: .semibold, design: .rounded).monospacedDigit())
+                .foregroundStyle(value.wrappedValue == 0 ? Color.secondary : Brand.accent)
+            VerticalFader(value: value.quantized(0.5), range: -12...12) { editing in
                 if !editing { applyEQ(persist: true) }
             }
+            .frame(width: 30, height: 110)
             .disabled(!eqEnabled)
-            .accessibilityLabel("\(label) gain for \(route.displayName)")
+            .accessibilityLabel("\(name) \(hz) gain for \(route.displayName)")
             .accessibilityValue("\(Int(value.wrappedValue.rounded())) decibels")
-            Text(String(format: "%+.1f dB", value.wrappedValue))
-                .font(.caption.monospacedDigit())
-                .foregroundStyle(.secondary)
-                .frame(width: 52, alignment: .trailing)
+            VStack(spacing: 0) {
+                Text(name).font(.caption.weight(.semibold))
+                Text(hz).font(.system(size: 9.5)).foregroundStyle(.tertiary)
+            }
         }
         .onChange(of: value.wrappedValue) { _, _ in applyEQ(persist: false) }
     }
@@ -1213,7 +833,6 @@ private struct RouteTuningPopover: View {
     private func snappedBalance(_ v: Float) -> Float { abs(v) < 0.05 ? 0 : v }
     private func snappedBand(_ v: Float) -> Float { abs(v) < 0.5 ? 0 : v }
 
-    /// Pushes the current EQ state to the router (snapping each band to flat near 0).
     private func applyEQ(persist: Bool) {
         store.router.setEQ(for: route.appIdentifier, enabled: eqEnabled,
                            low: snappedBand(eqLow), mid: snappedBand(eqMid), high: snappedBand(eqHigh),

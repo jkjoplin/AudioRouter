@@ -1,202 +1,49 @@
 import SwiftUI
 import AppKit
 
-/// The menu-bar dropdown: at-a-glance active routes with quick volume control,
-/// plus entries to open the main window, settings, and quit.
+/// The menu-bar popover, laid out like Control Center: a status header, a 2×2 grid of
+/// quick tiles (Assistant, Call mode, System output, Preset), then one capsule-slider strip
+/// per app that is routing right now. Configuration (login item, Gather/Discord, preset
+/// rename) lives in Settings; the tiles' context menus reach it in one step.
 struct MenuBarView: View {
     @Environment(AppStore.self) private var store
     @Environment(\.openWindow) private var openWindow
     @Environment(\.openSettings) private var openSettings
 
-    /// Inline "Save Current as…" editor state for the Profiles section.
-    @State private var savingProfile = false
-    @State private var newProfileName = ""
+    /// Inline "Save Current as…" editor, opened from the Preset tile.
+    @State private var savingPreset = false
+    @State private var newPresetName = ""
+    @FocusState private var presetFieldFocused: Bool
 
-    /// Inline rename editor state: the profile currently being renamed (nil = none), its
-    /// draft text, and a failure caption (cleared on edit/cancel) shown when the store
-    /// refuses the rename (e.g. a name collision) rather than silently closing the editor.
-    @State private var renamingProfile: String? = nil
-    @State private var renameText = ""
-    @State private var renameError: String? = nil
+    private var assistant: ListeningAssistant { store.listening }
 
     /// Every built route, sorted by app name.
     private var allRoutes: [AudioRouter.ActiveRoute] {
         store.router.routes.sorted { $0.displayName.lowercased() < $1.displayName.lowercased() }
     }
 
-    /// Only the routes whose app is currently running. The menu bar is a live,
-    /// at-a-glance view, so it hides idle "Waiting to play" routes (apps configured but
-    /// not launched); those stay visible and editable in the main window's Routes pane.
+    /// Only the routes whose app is running. Idle "waiting to play" routes stay in the
+    /// main window's Mixer; the menu is a live view.
     private var visibleRoutes: [AudioRouter.ActiveRoute] {
         allRoutes.filter { store.isAppRunning($0) }
     }
 
-    /// Configured routes whose output device is currently disconnected. Shown as
-    /// dimmed placeholder rows so they don't read as deleted; they rebuild when the
-    /// device returns. See `AudioRouter.suspendedRoutes`.
+    /// Configured routes whose output device is disconnected (see `AudioRouter.suspendedRoutes`).
     private var suspendedRoutes: [AudioRouter.SuspendedRoute] {
         store.router.suspendedRoutes.sorted { $0.displayName.lowercased() < $1.displayName.lowercased() }
     }
 
-    /// Header subtitle: the count of running (shown) routes, plus how many configured
-    /// routes are idle and hidden so the user knows nothing was lost.
-    private var subtitle: String {
-        let active = visibleRoutes.count
-        guard active > 0 else {
-            return allRoutes.isEmpty ? "No active routes" : "No apps running"
-        }
-        let base = "\(active) active route\(active == 1 ? "" : "s")"
-        let idle = allRoutes.count - active
-        return idle > 0 ? "\(base) · \(idle) idle" : base
-    }
-
-    /// Live Discord status shown under the "Connect Discord" row while the opt-in is on:
-    /// the client's `statusText`, plus the channel headcount when connected. Both are
-    /// `@Observable` on the Discord client, so this refreshes as occupancy changes.
-    private var discordStatusLine: String? {
-        let discord = store.discord
-        if discord.isConnected {
-            return "\(discord.statusText) · \(discord.occupancy) in channel"
-        }
-        return discord.statusText
-    }
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 14) {
             header
-
-            if store.anyRecording, let start = store.earliestRecordingStart {
-                recordingIndicator(start: start)
-            }
-
-            if let message = store.lastRouteError {
-                HStack(spacing: 8) {
-                    Image(systemName: "exclamationmark.octagon.fill").foregroundStyle(.red)
-                    Text(message).font(.caption).foregroundStyle(.secondary)
-                    Spacer(minLength: 0)
-                    Button { store.clearRouteError() } label: {
-                        Image(systemName: "xmark.circle.fill").foregroundStyle(.tertiary)
-                    }
-                    .buttonStyle(.plain)
-                    .help("Dismiss")
-                    .accessibilityLabel("Dismiss error")
-                }
-                .padding(.vertical, 8).padding(.horizontal, 10)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Brand.wash(.red, 0.12), in: RoundedRectangle(cornerRadius: Brand.radiusControl, style: .continuous))
-            }
-
-            if allRoutes.isEmpty && suspendedRoutes.isEmpty {
-                emptyState
-            } else {
-                if !visibleRoutes.isEmpty {
-                    VStack(spacing: 10) {
-                        ForEach(visibleRoutes) { route in
-                            RouteRowCompact(route: route)
-                        }
-                    }
-                } else if !allRoutes.isEmpty {
-                    idleState
-                }
-                if !suspendedRoutes.isEmpty {
-                    VStack(spacing: 8) {
-                        ForEach(suspendedRoutes) { route in
-                            SuspendedRouteRowCompact(route: route)
-                        }
-                    }
-                }
-            }
-
-            Divider().opacity(0.6)
-
-            VStack(spacing: 1) {
-                if !allRoutes.isEmpty {
-                    // One-click "I'm hopping on a call": in pause mode, pause the scriptable
-                    // players (Spotify/Music) and mute the rest; in duck mode, lower them all.
-                    // Toggles back to resume.
-                    let makeRoom = store.focusAction == .duck ? "Duck all routes" : "Pause all routes"
-                    MenuActionRow(title: store.isFocusPaused ? "Resume all routes" : makeRoom,
-                                  systemImage: store.isFocusPaused ? "play.fill" : "pause.fill") {
-                        store.toggleFocusPause()
-                    }
-                    // The label follows the configured focus action — calling ducking
-                    // "pause" reads as broken when audio keeps playing quietly.
-                    MenuToggleRow(title: store.focusAction == .duck
-                                      ? "Auto-duck during calls" : "Auto-pause during calls",
-                                  systemImage: "phone.arrow.up.right",
-                                  isOn: store.autoPauseDuringCalls,
-                                  help: store.focusAction == .duck
-                                      ? "While you're on a call, other routes are lowered to \(Int((store.duckLevel * 100).rounded()))% and restored afterwards. Routed call apps (Discord, Zoom, Teams, …) are left untouched."
-                                      : "While you're on a call, scriptable players pause and other routes mute, restored afterwards. Routed call apps (Discord, Zoom, Teams, …) are left untouched.") {
-                        store.autoPauseDuringCalls.toggle()
-                    }
-                    // Deep-link — duck level, pause-vs-duck choice, and the comms-app
-                    // exemption above only have real estate in Settings → Calls.
-                    MenuActionRow(title: "Calls & Focus settings…",
-                                  systemImage: "gearshape") {
-                        store.selectedSettingsTab = .calls
-                        openSettings()
-                    }
-                    MenuToggleRow(title: "Connect Discord",
-                                  systemImage: "bubble.left.and.bubble.right",
-                                  isOn: store.connectDiscord,
-                                  help: store.isDiscordConfigured
-                                      ? nil
-                                      : store.connectDiscord
-                                          ? "Config is incomplete — turn off, or set your client ID and secret in Settings → Calls to reconnect"
-                                          : "Set your Discord app's client ID and secret in Settings → Calls first") {
-                        // Honesty: the opt-in is a no-op until a client id + secret exist
-                        // (startDiscordIfEnabled early-returns), so an unconfigured tap
-                        // opens Settings → Calls instead of flipping a dead toggle — but
-                        // that only applies to turning it ON. An already-ON toggle must
-                        // always be turnable OFF here too, even if config went incomplete
-                        // afterward (cleared client ID / lost Keychain secret) — otherwise
-                        // it's stuck ON with no way to turn it off from the menu bar.
-                        if store.connectDiscord {
-                            store.setDiscordConnected(false)
-                        } else if store.isDiscordConfigured {
-                            store.setDiscordConnected(true)
-                        } else {
-                            store.selectedSettingsTab = .calls
-                            openSettings()
-                        }
-                    }
-                    if store.connectDiscord, let status = discordStatusLine {
-                        Text(status)
-                            .font(.system(size: 11))
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                            .padding(.horizontal, 8)
-                            .padding(.bottom, 3)
-                    }
-                    Divider().opacity(0.4).padding(.vertical, 3)
-                }
-                profilesSection
-                MenuToggleRow(title: "Launch at Login",
-                              systemImage: "arrow.up.forward.app",
-                              isOn: store.launchAtLogin,
-                              help: store.launchAtLogin
-                                  ? "On — Audio Router opens automatically when you log in"
-                                  : "Off — open Audio Router yourself after logging in") {
-                    store.setLaunchAtLogin(!store.launchAtLogin)
-                }
-                Divider().opacity(0.4).padding(.vertical, 3)
-                MenuActionRow(title: "Open Audio Router", systemImage: "slider.horizontal.3") {
-                    openMainWindow(openWindow)
-                }
-                MenuActionRow(title: "Settings", systemImage: "gearshape") {
-                    openSettings()
-                }
-                MenuActionRow(title: "Quit", systemImage: "power") {
-                    NSApp.terminate(nil)
-                }
-            }
+            alerts
+            tiles
+            if savingPreset { presetEditor }
+            routesSection
+            footer
         }
         .padding(14)
-        .frame(width: 332)
-        // Freshen the device list + login-item status when the dropdown opens so the
-        // per-route device picker reflects current hardware and the Launch-at-Login
-        // checkmark reflects System Settings (the 3s timer also refreshes devices).
+        .frame(width: 360)
         .onAppear {
             store.refreshDevices()
             store.refreshLaunchAtLogin()
@@ -205,299 +52,492 @@ struct MenuBarView: View {
         .onDisappear { store.setProcessMonitorFast(false, reason: "menu") }
     }
 
-    /// The "Profiles" menu section: apply a saved profile (checkmark = active), delete via
-    /// context menu, and "Save Current as…" (inline TextField). Hidden entirely when there's
-    /// nothing to show — no saved profiles and no routes to snapshot.
-    @ViewBuilder
-    private var profilesSection: some View {
-        let names = store.profileNames
-        if !names.isEmpty || !allRoutes.isEmpty {
+    // MARK: Header
+
+    private var subtitle: String {
+        let playing = visibleRoutes.filter { store.isAppProducingAudio($0) }.count
+        if allRoutes.isEmpty { return suspendedRoutes.isEmpty ? "No routes yet" : "Waiting for a device" }
+        if visibleRoutes.isEmpty { return "\(allRoutes.count) routes · none running" }
+        return playing > 0
+            ? "\(playing) playing · \(allRoutes.count) routed"
+            : "\(visibleRoutes.count) open · \(allRoutes.count) routed"
+    }
+
+    private var header: some View {
+        HStack(spacing: 10) {
+            BrandBadge(size: 30)
             VStack(alignment: .leading, spacing: 1) {
-                Text("Profiles")
-                    .font(.system(size: 11, weight: .semibold))
+                Text("Audio Router")
+                    .font(.system(size: 15, weight: .bold, design: .rounded))
+                Text(subtitle)
+                    .font(.system(size: 11))
                     .foregroundStyle(.secondary)
-                Text("A profile saves the current set of routes — apply it to restore them.")
-                    .font(.system(size: 10))
-                    .foregroundStyle(.tertiary)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .contentTransition(.opacity)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 8)
-            .padding(.top, 2)
-
-            ForEach(names, id: \.self) { name in
-                if renamingProfile?.lowercased() == name.lowercased() {
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack(spacing: 6) {
-                            TextField("Profile name", text: $renameText)
-                                .textFieldStyle(.roundedBorder)
-                                .font(.system(size: 12))
-                                .onSubmit { commitRenameProfile(original: name) }
-                                .onChange(of: renameText) { renameError = nil } // edit clears a stale failure
-                            Button("Rename") { commitRenameProfile(original: name) }
-                                .buttonStyle(.borderedProminent).controlSize(.small)
-                                .disabled(renameText.trimmingCharacters(in: .whitespaces).isEmpty)
-                            Button("Cancel") { cancelRenameProfile() }
-                                .buttonStyle(.bordered).controlSize(.small)
-                        }
-                        if let renameError {
-                            Text(renameError)
-                                .font(.caption2).foregroundStyle(.red)
-                        }
-                    }
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
-                } else {
-                    ProfileMenuRow(name: name,
-                                   isActive: store.activeProfileName?.lowercased() == name.lowercased(),
-                                   apply: { store.applyProfile(named: name) },
-                                   rename: { beginRenameProfile(name) },
-                                   delete: { store.deleteProfile(named: name) })
-                }
+            Spacer(minLength: 4)
+            HeaderSignal { (store.router.routes.map(\.engine.currentLevel).max() ?? 0) > 0.0015 }
+            CircleIconButton(symbol: "macwindow", help: "Open Audio Router") {
+                openMainWindow(openWindow)
             }
-
-            if savingProfile {
-                HStack(spacing: 6) {
-                    TextField("Profile name", text: $newProfileName)
-                        .textFieldStyle(.roundedBorder)
-                        .font(.system(size: 12))
-                        .onSubmit { commitSaveProfile() }
-                    Button("Save") { commitSaveProfile() }
-                        .buttonStyle(.borderedProminent).controlSize(.small)
-                        .disabled(newProfileName.trimmingCharacters(in: .whitespaces).isEmpty)
-                    Button("Cancel") { cancelSaveProfile() }
-                        .buttonStyle(.bordered).controlSize(.small)
-                }
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
-            } else if !allRoutes.isEmpty {
-                MenuActionRow(title: "Save Current as…", systemImage: "plus.square.on.square") {
-                    beginSaveProfile()
-                }
+            CircleIconButton(symbol: "gearshape.fill", help: "Settings") {
+                openSettings()
+                NSApp.activate(ignoringOtherApps: true)
             }
-
-            Divider().opacity(0.4).padding(.vertical, 3)
         }
     }
 
-    /// Enter the inline "Save Current as…" editor, closing the rename editor so only one
-    /// editor is open at a time (symmetric with `beginRenameProfile`, which already closes
-    /// this one — without this, opening "Save Current as…" mid-rename left both rendered).
-    private func beginSaveProfile() {
-        savingProfile = true
-        cancelRenameProfile()
-    }
+    // MARK: Alerts
 
-    /// Commit the inline "Save Current as…" editor: snapshot the routes under the trimmed
-    /// name and reset the field. No-op on an empty name (the Save button is also disabled).
-    private func commitSaveProfile() {
-        let trimmed = newProfileName.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
-        store.saveProfile(named: trimmed)
-        cancelSaveProfile()
-    }
-
-    private func cancelSaveProfile() {
-        newProfileName = ""
-        savingProfile = false
-    }
-
-    /// A red "Recording M:SS" banner shown while any route records, so a recording left
-    /// running is visible without opening the main window (issue #49). The elapsed reads
-    /// from the longest-running take and ticks via `TimelineView` — no fast-cadence timer
-    /// is added to the store. The status-item icon itself is left untouched: it is a
-    /// template `NSImage` that macOS tints, so a red overlay would fight the template
-    /// contract; the indicator therefore lives in the dropdown only.
     @ViewBuilder
-    private func recordingIndicator(start: Date) -> some View {
+    private var alerts: some View {
+        if let warning = permissionWarning {
+            Button {
+                store.selectedMainPane = .permissions
+                openMainWindow(openWindow)
+            } label: {
+                HStack(spacing: 9) {
+                    Image(systemName: "lock.trianglebadge.exclamationmark.fill")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(.orange)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(warning.title).font(.system(size: 12, weight: .semibold))
+                        Text(warning.detail).font(.system(size: 10.5)).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                    Text("Fix")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 10).padding(.vertical, 4)
+                        .background(Capsule().fill(.orange))
+                }
+                .padding(10)
+                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.orange.opacity(0.12)))
+                .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
+            .buttonStyle(.plain)
+        }
+
+        if store.anyRecording, let start = store.earliestRecordingStart {
+            recordingBanner(start: start)
+        }
+
+        if let message = store.lastRouteError {
+            Toast(symbol: "exclamationmark.octagon.fill", text: message, tint: .red,
+                  onDismiss: { store.clearRouteError() })
+        }
+    }
+
+    private var permissionWarning: (title: String, detail: String)? {
+        switch (store.permissions.audioCapture, store.permissions.accessibility) {
+        case (true, true):   return nil
+        case (false, true):  return ("Audio permission needed", "Routing is off until Screen & System Audio Recording is granted.")
+        case (true, false):  return ("Hotkeys need Accessibility", "Volume-key control is off until it's granted.")
+        case (false, false): return ("Two permissions needed", "Audio capture and Accessibility are both off.")
+        }
+    }
+
+    /// Red banner while any route records, with a reachable Stop (issue #49).
+    private func recordingBanner(start: Date) -> some View {
         TimelineView(.periodic(from: start, by: 1)) { context in
             let count = store.recordingCount
-            // A writer falling behind (disk too slow) leaves gaps in the file; flag it here
-            // so a compromised capture is visible without opening the main window (issue #7).
-            // droppedFrames refreshes on the process-poll tick, forced fast while the menu is open.
             let dropped = store.anyRecordingDroppedFrames
-            HStack(spacing: 8) {
-                Image(systemName: "record.circle.fill")
-                    .foregroundStyle(.red)
-                Text(count > 1
-                     ? "Recording \(count) routes · \(Self.elapsed(from: start, to: context.date))"
-                     : "Recording · \(Self.elapsed(from: start, to: context.date))")
-                    .font(.caption.monospacedDigit().weight(.medium))
-                    .foregroundStyle(.red)
+            HStack(spacing: 9) {
+                Circle().fill(.red).frame(width: 8, height: 8)
+                    .shadow(color: .red.opacity(0.7), radius: 4)
+                Text(count > 1 ? "Recording \(count) apps" : "Recording")
+                    .font(.system(size: 12, weight: .semibold))
+                Text(Self.elapsed(from: start, to: context.date))
+                    .font(.system(size: 12, weight: .medium, design: .rounded).monospacedDigit())
+                    .foregroundStyle(.secondary)
                 if dropped {
                     Image(systemName: "exclamationmark.triangle.fill")
-                        .font(.caption)
+                        .font(.system(size: 11))
                         .foregroundStyle(.orange)
                         .help("A recording's disk writer fell behind and dropped frames — the file has gaps.")
                         .accessibilityLabel("Warning: dropped frames, disk too slow")
                 }
                 Spacer(minLength: 0)
-                // The per-route Stop lives behind a disclosure in the main window; give the
-                // menu a reachable stop too. Aggregates: it stops ALL active recordings.
                 Button {
                     store.stopAllRecordings()
                 } label: {
                     Label(count > 1 ? "Stop All" : "Stop", systemImage: "stop.fill")
-                        .font(.caption.weight(.medium))
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 10).padding(.vertical, 4)
+                        .background(Capsule().fill(.red))
                 }
-                .buttonStyle(.borderless)
-                .foregroundStyle(.red)
-                .help(count > 1
-                      ? "Stop all recordings and save the files to Music/Audio Router Recordings."
-                      : "Stop recording and save the file to Music/Audio Router Recordings.")
-                .accessibilityLabel(count > 1 ? "Stop all recordings" : "Stop recording")
+                .buttonStyle(.plain)
+                .help("Stop and save to Music/Audio Router Recordings.")
             }
-            .padding(.vertical, 8).padding(.horizontal, 10)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Brand.wash(dropped ? .orange : .red, 0.12), in: RoundedRectangle(cornerRadius: Brand.radiusControl, style: .continuous))
+            .padding(10)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.red.opacity(0.1)))
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(store.recordingCount > 1
-                            ? "Recording \(store.recordingCount) routes"
-                            : "Recording")
+        .accessibilityLabel(store.recordingCount > 1 ? "Recording \(store.recordingCount) routes" : "Recording")
     }
 
-    /// `M:SS` (or `H:MM:SS` past an hour) elapsed between two dates.
     private static func elapsed(from start: Date, to now: Date) -> String {
         let total = max(0, Int(now.timeIntervalSince(start)))
         let h = total / 3600, m = (total % 3600) / 60, s = total % 60
         return h > 0 ? String(format: "%d:%02d:%02d", h, m, s) : String(format: "%d:%02d", m, s)
     }
 
-    /// Enter the inline rename editor for `name`, seeding the field with the current name and
-    /// closing the "Save Current as…" editor so only one editor is open at a time.
-    private func beginRenameProfile(_ name: String) {
-        renameText = name
-        renameError = nil
-        renamingProfile = name
-        savingProfile = false
-    }
+    // MARK: Tiles
 
-    /// Commit the inline rename. No-op on an empty name (the Rename button is also disabled).
-    /// A name that collides with a different profile (or a source that vanished out from
-    /// under the editor) is refused by the store — on failure the editor **stays open** with
-    /// an inline caption rather than silently closing, so the user isn't left thinking the
-    /// rename went through (issue: rename-collision silent no-op).
-    private func commitRenameProfile(original: String) {
-        let trimmed = renameText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
-        if store.renameProfile(from: original, to: trimmed) {
-            cancelRenameProfile()
-        } else {
-            renameError = "Couldn't rename — name may already be in use"
+    private var tiles: some View {
+        Grid(horizontalSpacing: 8, verticalSpacing: 8) {
+            GridRow {
+                assistantTile
+                callTile
+            }
+            GridRow {
+                outputTile
+                presetTile
+            }
         }
     }
 
-    private func cancelRenameProfile() {
-        renameText = ""
-        renameError = nil
-        renamingProfile = nil
+    private var assistantSubtitle: String {
+        let config = assistant.configuration
+        guard config.enabled else { return "Off" }
+        if assistant.onCall { return "Calls first · \(config.profile.name)" }
+        if assistant.pending != nil { return "Suggestion waiting" }
+        return "Listening · \(config.profile.name)"
     }
 
-    private var header: some View {
-        HStack(spacing: 10) {
-            BrandBadge(size: 26)
-            // The title + route-count subtitle open the main window — the "N idle"
-            // count in the subtitle is a hint that more routes live there.
+    private var assistantTile: some View {
+        QuickTile(title: "Assistant", subtitle: assistantSubtitle, symbol: "sparkles",
+                  isOn: assistant.configuration.enabled,
+                  help: "Adaptive routing: music to your speakers, calls to your headphones, a reason for every move. Right-click for profiles.") {
+            assistant.update { $0.enabled.toggle() }
+        }
+        .contextMenu {
+            Button("Open Assistant…") {
+                store.selectedMainPane = .listening
+                openMainWindow(openWindow)
+            }
+            if assistant.configuration.profiles.count > 1 {
+                Divider()
+                Picker("Profile", selection: Binding(
+                    get: { assistant.configuration.activeProfileID },
+                    set: { id in assistant.update { $0.activeProfileID = id } })) {
+                    ForEach(assistant.configuration.profiles) { Text($0.name).tag($0.id) }
+                }
+                .pickerStyle(.inline)
+            }
+            if assistant.canUndo {
+                Divider()
+                Button("Undo Last Output Change") { assistant.undoMove() }
+            }
+        }
+    }
+
+    /// One call story. With the assistant on, the tile is its manual call switch and shows
+    /// the detected call source. With it off, the tile is the classic Duck/Pause-all focus
+    /// toggle (the assistant supersedes that flow while enabled).
+    @ViewBuilder
+    private var callTile: some View {
+        if assistant.configuration.enabled {
+            QuickTile(title: "Call Mode",
+                      subtitle: assistant.manualCall ? "On · tap to end"
+                          : assistant.onCall ? assistant.callDetail : callSignalSummary,
+                      symbol: "phone.fill", isOn: assistant.onCall, tint: Brand.call,
+                      help: "Calls come first: other media pauses or goes quiet, and the call output switches to your approved headphones. Gather and Discord turn this on by themselves. Right-click for call signals and settings.") {
+                assistant.manualCall.toggle()
+                assistant.tick()
+            }
+            .contextMenu { callContextMenu }
+        } else {
+            let duck = store.focusAction == .duck
+            QuickTile(title: duck ? "Duck Others" : "Pause Others",
+                      subtitle: store.isFocusPaused ? (duck ? "Ducked · tap to restore" : "Paused · tap to resume")
+                          : store.autoPauseDuringCalls ? "Auto on calls · \(callSignalSummary)" : "Make room for a call",
+                      symbol: duck ? "speaker.wave.1.fill" : "pause.fill",
+                      isOn: store.isFocusPaused, tint: Brand.call,
+                      help: duck
+                          ? "Lowers every other route to \(Int((store.duckLevel * 100).rounded()))% so you can talk. Call apps stay untouched. Right-click for auto-detection, Gather, and Discord."
+                          : "Pauses scriptable players and mutes other routes. Call apps stay untouched. Right-click for auto-detection, Gather, and Discord.") {
+                store.toggleFocusPause()
+            }
+            .contextMenu { callContextMenu }
+        }
+    }
+
+    /// Which call signals are live, for the call tile's idle subtitle.
+    private var callSignalSummary: String {
+        var parts: [String] = []
+        if store.connectGather { parts.append(store.gather.isConnected ? "Gather" : "Gather offline") }
+        if store.connectDiscord { parts.append(store.discord.isConnected ? "Discord" : "Discord offline") }
+        if parts.isEmpty { return assistant.configuration.enabled ? "Watching call apps" : "No call signals" }
+        return parts.joined(separator: " · ")
+    }
+
+    @ViewBuilder
+    private var callContextMenu: some View {
+        if assistant.configuration.enabled {
+            Toggle("Give Calls Priority", isOn: Binding(
+                get: { assistant.configuration.manageCalls },
+                set: { value in assistant.update { $0.manageCalls = value } }))
+            // The classic manual focus action still works beside the assistant.
+            Button(store.isFocusPaused ? "Restore Other Routes"
+                   : store.focusAction == .duck ? "Duck Other Routes Now" : "Pause Other Routes Now") {
+                store.toggleFocusPause()
+            }
+            .disabled(allRoutes.isEmpty)
+        } else {
+            Toggle(store.focusAction == .duck ? "Auto-Duck During Calls" : "Auto-Pause During Calls",
+                   isOn: Binding(get: { store.autoPauseDuringCalls },
+                                 set: { store.autoPauseDuringCalls = $0 }))
+        }
+        Divider()
+        Toggle("Connect Gather", isOn: Binding(get: { store.connectGather },
+                                               set: { store.setGatherConnected($0) }))
+        Toggle("Connect Discord", isOn: Binding(
+            get: { store.connectDiscord },
+            set: { on in
+                // The opt-in is a no-op without a client ID + secret, so an unconfigured
+                // ON opens Settings → Calls instead. OFF always works.
+                if !on || store.isDiscordConfigured { store.setDiscordConnected(on) }
+                else { openCallsSettings() }
+            }))
+        Divider()
+        Button("Calls Settings…") { openCallsSettings() }
+    }
+
+    private func openCallsSettings() {
+        store.selectedSettingsTab = .calls
+        openSettings()
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    private var systemOutput: AudioDeviceInfo? {
+        store.devices.first { $0.uid == store.systemOutputUID }
+    }
+
+    private var outputTile: some View {
+        Menu {
+            Section("System Output") {
+                ForEach(store.devices.filter { $0.isAlive && $0.canBecomeDefaultOutput }, id: \.uid) { device in
+                    Button {
+                        if device.uid != store.systemOutputUID { store.setSystemOutput(uid: device.uid) }
+                    } label: {
+                        Label(device.name, systemImage: device.uid == store.systemOutputUID
+                              ? "checkmark" : deviceSymbol(for: device.transportType))
+                    }
+                }
+            }
+        } label: {
+            QuickTileLabel(title: "Output", subtitle: systemOutput?.name ?? "Unknown",
+                           symbol: systemOutput.map { deviceSymbol(for: $0.transportType) } ?? "speaker.wave.2.fill",
+                           isOn: false, showsChevron: true)
+        }
+        .chromelessMenu()
+        .menuIndicator(.hidden)
+        .help("The macOS system output. Every app you haven't routed plays here.")
+    }
+
+    private var presetTile: some View {
+        let names = store.profileNames
+        let active = store.activeProfileName
+        return Menu {
+            if names.isEmpty {
+                Text("No presets yet")
+            } else {
+                Section("Apply a Preset") {
+                    ForEach(names, id: \.self) { name in
+                        Button {
+                            store.applyProfile(named: name)
+                        } label: {
+                            if name.lowercased() == active?.lowercased() {
+                                Label(name, systemImage: "checkmark")
+                            } else {
+                                Text(name)
+                            }
+                        }
+                    }
+                }
+            }
+            Divider()
+            Button("Save Current as Preset…") {
+                newPresetName = ""
+                withAnimation(.snappy) { savingPreset = true }
+                presetFieldFocused = true
+            }
+            .disabled(allRoutes.isEmpty)
+            Button("Manage Presets…") {
+                store.selectedSettingsTab = .general
+                openSettings()
+                NSApp.activate(ignoringOtherApps: true)
+            }
+        } label: {
+            QuickTileLabel(title: "Preset",
+                           subtitle: active ?? (names.isEmpty ? "None saved" : "\(names.count) saved"),
+                           symbol: "square.stack.3d.up.fill", isOn: active != nil, showsChevron: true)
+        }
+        .chromelessMenu()
+        .menuIndicator(.hidden)
+        .help("A preset is a saved set of routes. Apply one to restore every app's output at once.")
+    }
+
+    private var presetEditor: some View {
+        HStack(spacing: 6) {
+            TextField("Preset name", text: $newPresetName)
+                .textFieldStyle(.roundedBorder)
+                .focused($presetFieldFocused)
+                .onSubmit(commitPreset)
+            Button("Save", action: commitPreset)
+                .buttonStyle(.borderedProminent)
+                .disabled(newPresetName.trimmingCharacters(in: .whitespaces).isEmpty)
+            Button("Cancel") { withAnimation(.snappy) { savingPreset = false } }
+        }
+        .controlSize(.small)
+        .transition(.move(edge: .top).combined(with: .opacity))
+    }
+
+    private func commitPreset() {
+        let trimmed = newPresetName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        store.saveProfile(named: trimmed)
+        withAnimation(.snappy) { savingPreset = false }
+    }
+
+    // MARK: Routes
+
+    @ViewBuilder
+    private var routesSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SectionLabel("Routing now") {
+                let idle = allRoutes.count - visibleRoutes.count
+                if idle > 0 {
+                    Button("\(idle) idle") {
+                        store.selectedMainPane = .routes
+                        openMainWindow(openWindow)
+                    }
+                    .buttonStyle(.plain)
+                    .font(.system(size: 10.5, weight: .semibold))
+                    .foregroundStyle(Brand.accent)
+                    .help("Routes whose app isn't running. Manage them in the Mixer.")
+                }
+            }
+            if allRoutes.isEmpty && suspendedRoutes.isEmpty {
+                placeholder(symbol: nil, title: "No routes yet",
+                            detail: "Send one app to any output. Everything else stays put.",
+                            cta: "Add an App")
+            } else if visibleRoutes.isEmpty && !allRoutes.isEmpty {
+                placeholder(symbol: "moon.zzz.fill", title: "Nothing running",
+                            detail: "Routes appear here when their app opens.", cta: nil)
+            }
+            ForEach(visibleRoutes) { route in
+                RouteRowCompact(route: route)
+            }
+            ForEach(suspendedRoutes) { route in
+                SuspendedRouteRowCompact(route: route)
+            }
+        }
+    }
+
+    private func placeholder(symbol: String?, title: String, detail: String, cta: String?) -> some View {
+        Button {
+            store.selectedMainPane = .routes
+            openMainWindow(openWindow)
+        } label: {
+            HStack(spacing: 11) {
+                Group {
+                    if let symbol {
+                        Image(systemName: symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(.secondary)
+                    } else {
+                        RouterMark(tint: Brand.accent.opacity(0.85), accent: Brand.signal)
+                    }
+                }
+                .frame(width: 26, height: 26)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.system(size: 12.5, weight: .semibold))
+                    Text(detail).font(.system(size: 10.5)).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 0)
+                if let cta {
+                    Text(cta)
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 10).padding(.vertical, 4)
+                        .background(Capsule().fill(Brand.controlFill))
+                }
+            }
+            .padding(12)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.primary.opacity(0.045)))
+            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: Footer
+
+    private var footer: some View {
+        HStack(spacing: 8) {
             Button {
+                store.selectedMainPane = .routes
                 openMainWindow(openWindow)
             } label: {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("Audio Router")
-                        .font(.system(size: 14, weight: .semibold))
-                    Text(subtitle)
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-                .contentShape(Rectangle())
+                Label("Open Mixer", systemImage: "slider.horizontal.3")
+                    .font(.system(size: 12, weight: .semibold))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 7)
+                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.primary.opacity(0.07)))
+                    .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
             .buttonStyle(.plain)
-            .help("Open Audio Router")
-            Spacer()
-            if let warning = permissionWarning {
-                Button {
-                    // Permissions live only in the main window now (issue #57); land on
-                    // that pane rather than whatever was last selected.
-                    store.selectedMainPane = .permissions
-                    openMainWindow(openWindow)
-                } label: {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.orange)
-                }
-                .buttonStyle(.plain)
-                .help(warning)
-                .accessibilityLabel(warning)
+            Button {
+                NSApp.terminate(nil)
+            } label: {
+                Image(systemName: "power")
+                    .font(.system(size: 12, weight: .bold))
+                    .frame(width: 34, height: 30)
+                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.primary.opacity(0.07)))
+                    .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
+            .buttonStyle(.plain)
+            .help("Quit Audio Router")
+            .accessibilityLabel("Quit Audio Router")
         }
-    }
-
-    /// Tooltip for the header warning triangle, or `nil` when both permissions are
-    /// granted (triangle hidden). Warns on a missing audio-capture grant (routing dead)
-    /// and/or a missing Accessibility grant (volume-key hotkeys dead), wording varying
-    /// by which is absent.
-    private var permissionWarning: String? {
-        switch (store.permissions.audioCapture, store.permissions.accessibility) {
-        case (true, true):   return nil
-        case (false, true):  return "Screen & System Audio Recording permission is needed to route audio — click to fix"
-        case (true, false):  return "Accessibility permission is needed for the volume-key hotkeys — click to fix"
-        case (false, false): return "Screen & System Audio Recording and Accessibility permissions are needed — click to fix"
-        }
-    }
-
-    private var emptyState: some View {
-        Button {
-            openMainWindow(openWindow)
-        } label: {
-            HStack(spacing: 11) {
-                RouterMark(tint: Brand.accent.opacity(0.85), accent: Brand.signal)
-                    .frame(width: 26, height: 26)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("No routes yet").font(.subheadline.weight(.medium))
-                    Text("Send an app's audio to any output device.")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(.vertical, 10).padding(.horizontal, 12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-            .background(Brand.wash(), in: RoundedRectangle(cornerRadius: Brand.radiusControl, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .help("Open Audio Router to add your first route")
-    }
-
-    /// Shown when routes are configured but none of their apps are running, so the
-    /// active-only list is empty. Distinguishes "you have idle routes" from the truly
-    /// empty `emptyState` ("no routes yet"), so a hidden route never reads as lost.
-    private var idleState: some View {
-        Button {
-            openMainWindow(openWindow)
-        } label: {
-            HStack(spacing: 11) {
-                Image(systemName: "moon.zzz")
-                    .font(.system(size: 17, weight: .medium))
-                    .foregroundStyle(.secondary)
-                    .frame(width: 26, height: 26)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("No apps running").font(.subheadline.weight(.medium))
-                    Text("Routes appear here when their app is running. Manage every route in the main window.")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(.vertical, 10).padding(.horizontal, 12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-            .background(Brand.wash(), in: RoundedRectangle(cornerRadius: Brand.radiusControl, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .help("Open Audio Router to manage every route")
     }
 }
 
-/// A compact dropdown row for a configured route whose output device is disconnected.
-/// Dimmed and control-free (no live engine); rebuilds automatically when the device
-/// returns, and can be removed. See `AudioRouter.suspendedRoutes`.
+/// A small round icon button for the popover header.
+private struct CircleIconButton: View {
+    let symbol: String
+    let help: String
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(hovering ? Color.primary : Color.secondary)
+                .frame(width: 28, height: 28)
+                .background(Circle().fill(Color.primary.opacity(hovering ? 0.12 : 0.07)))
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .help(help)
+        .accessibilityLabel(help)
+    }
+}
+
+/// The travelling bead shared with the menu-bar island. `active` is sampled on a slow tick
+/// because route level is a pointer read, not an observable property.
+private struct HeaderSignal: View {
+    var active: () -> Bool
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 0.5, paused: false)) { _ in
+            SignalTrack(active: active(), width: 34)
+        }
+    }
+}
+
+/// A configured route whose output device is disconnected. Dimmed, with removal only;
+/// it rebuilds by itself when the device returns.
 private struct SuspendedRouteRowCompact: View {
     @Environment(AppStore.self) private var store
     let route: AudioRouter.SuspendedRoute
@@ -505,153 +545,31 @@ private struct SuspendedRouteRowCompact: View {
     var body: some View {
         HStack(spacing: 9) {
             AppIcon(bundleID: route.bundleID, name: route.displayName, size: 22)
+                .saturation(0.2).opacity(0.6)
             VStack(alignment: .leading, spacing: 1) {
                 Text(route.displayName)
-                    .font(.system(size: 13, weight: .semibold)).lineLimit(1)
-                HStack(spacing: 4) {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .font(.system(size: 9))
-                    Text("Device disconnected · \(route.deviceName)")
-                        .font(.system(size: 10)).lineLimit(1)
-                }
-                .foregroundStyle(.orange)
+                    .font(.system(size: 12.5, weight: .semibold)).lineLimit(1)
+                    .foregroundStyle(.secondary)
+                Text("Waiting for \(route.deviceName)")
+                    .font(.system(size: 10.5)).lineLimit(1)
+                    .foregroundStyle(.orange)
             }
             Spacer(minLength: 6)
-            Button(role: .destructive) {
+            Button {
                 store.router.removeSuspendedRoute(id: route.id)
             } label: {
-                Image(systemName: "trash").font(.system(size: 11)).foregroundStyle(.secondary)
+                Image(systemName: "xmark")
+                    .font(.system(size: 9, weight: .bold))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 20, height: 20)
+                    .background(Circle().fill(Color.primary.opacity(0.07)))
             }
-            .buttonStyle(.borderless)
+            .buttonStyle(.plain)
             .help("Remove route")
             .accessibilityLabel("Remove route for \(route.displayName)")
         }
-        .opacity(0.6)
-        .padding(11)
-        .background(.background.secondary, in: RoundedRectangle(cornerRadius: Brand.radiusControl, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: Brand.radiusControl, style: .continuous)
-                .strokeBorder(Color(nsColor: .separatorColor).opacity(0.5), lineWidth: 1)
-        )
-    }
-}
-
-/// A menu-style full-width tappable row with hover highlight.
-private struct MenuActionRow: View {
-    let title: String
-    let systemImage: String
-    let action: () -> Void
-    @State private var hovering = false
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 9) {
-                Image(systemName: systemImage)
-                    .font(.system(size: 13))
-                    .foregroundStyle(hovering ? AnyShapeStyle(Brand.accent) : AnyShapeStyle(.secondary))
-                    .frame(width: 18)
-                Text(title).font(.system(size: 13))
-                Spacer()
-            }
-            .padding(.vertical, 6)
-            .padding(.horizontal, 8)
-            .contentShape(Rectangle())
-            .background(hovering ? AnyShapeStyle(Brand.wash(.primary, 0.06)) : AnyShapeStyle(.clear),
-                        in: RoundedRectangle(cornerRadius: Brand.radiusChip, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .onHover { hovering = $0 }
-    }
-}
-
-/// A Profiles-list row: the leading area applies the profile (checkmark = active), with
-/// always-visible rename (pencil) and delete (trash) affordances so neither is hidden behind
-/// a context menu (issue #53).
-private struct ProfileMenuRow: View {
-    let name: String
-    let isActive: Bool
-    let apply: () -> Void
-    let rename: () -> Void
-    let delete: () -> Void
-    @State private var hovering = false
-
-    var body: some View {
-        HStack(spacing: 9) {
-            Button(action: apply) {
-                HStack(spacing: 9) {
-                    Image(systemName: "square.stack.3d.up")
-                        .font(.system(size: 13))
-                        .foregroundStyle(hovering ? AnyShapeStyle(Brand.accent) : AnyShapeStyle(.secondary))
-                        .frame(width: 18)
-                    Text(name).font(.system(size: 13))
-                    Spacer(minLength: 6)
-                    Image(systemName: isActive ? "checkmark.circle.fill" : "circle")
-                        .font(.system(size: 13))
-                        .foregroundStyle(isActive ? AnyShapeStyle(Brand.accent) : AnyShapeStyle(.tertiary))
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .help("Apply the “\(name)” profile")
-
-            Button(action: rename) {
-                Image(systemName: "pencil").font(.system(size: 12))
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(.secondary)
-            .help("Rename “\(name)”")
-
-            Button(action: delete) {
-                Image(systemName: "trash").font(.system(size: 12))
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(.secondary)
-            .help("Delete “\(name)”")
-        }
-        .padding(.vertical, 6)
-        .padding(.horizontal, 8)
-        .background(hovering ? AnyShapeStyle(Brand.wash(.primary, 0.06)) : AnyShapeStyle(.clear),
-                    in: RoundedRectangle(cornerRadius: Brand.radiusChip, style: .continuous))
-        .onHover { hovering = $0 }
-    }
-}
-
-/// A menu-style row that reads as a checkable setting (trailing on/off indicator).
-private struct MenuToggleRow: View {
-    let title: String
-    let systemImage: String
-    let isOn: Bool
-    var help: String? = nil
-    let action: () -> Void
-    @State private var hovering = false
-
-    var body: some View {
-        let row = Button(action: action) {
-            HStack(spacing: 9) {
-                Image(systemName: systemImage)
-                    .font(.system(size: 13))
-                    .foregroundStyle(hovering ? AnyShapeStyle(Brand.accent) : AnyShapeStyle(.secondary))
-                    .frame(width: 18)
-                Text(title).font(.system(size: 13))
-                Spacer()
-                Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 13))
-                    .foregroundStyle(isOn ? AnyShapeStyle(Brand.accent) : AnyShapeStyle(.tertiary))
-            }
-            .padding(.vertical, 6)
-            .padding(.horizontal, 8)
-            .contentShape(Rectangle())
-            .background(hovering ? AnyShapeStyle(Brand.wash(.primary, 0.06)) : AnyShapeStyle(.clear),
-                        in: RoundedRectangle(cornerRadius: Brand.radiusChip, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .onHover { hovering = $0 }
-        // Attach the help tag only when there is text: `.help("")` still installs an
-        // (empty) macOS tooltip; only omitting the modifier truly removes it.
-        if let help {
-            row.help(help)
-        } else {
-            row
-        }
+        .padding(.horizontal, 10).padding(.vertical, 8)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous)
+            .strokeBorder(Color.orange.opacity(0.3), style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
     }
 }

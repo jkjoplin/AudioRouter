@@ -1,0 +1,322 @@
+{
+  "runs": {
+    "d1-2b-decisions": {
+      "provenance": {
+        "type": "provenance",
+        "model": "d1-2b",
+        "repo": "LiquidAI/d1-2B",
+        "revision": "10e7671d44e4b37700020b1eed3f594c5f2af0b4",
+        "license": "LFM Open License 1.0",
+        "codeHashes": {
+          "attention.py": "2608cc3f48bc3f906b64244322df81de5a18cd1faa8243680713289d5540fd2c",
+          "grid.py": "a5626b67094eda0a4a22d50e73346f3bc2f1b4b6eb6d95ba64333c6f71592eff",
+          "runner.py": "ac195b19f60f985a6081ccecc1a5c9f7c9fbe6711e8916c0e9835aaaac0bc2a2",
+          "configuration_lfm3_vl.py": "d65e130693c7415a0b20b527e2c8df5322112cd8e7e4b3793348a2ddcd0343be",
+          "media.py": "1b2c76ba9fa13e75bf8b66caa9294682e76fbf463fe56c13b4e1f47c96e81e8e",
+          "box.py": "1a123160ce3c94c25074132407c41d553601a6d8cb7056c814397ad0718dd16f",
+          "native_lfm3_vl.py": "90574b978c7138f36ea9970fff4fb691ad9ccd472580ae20c4110de090ed4b94",
+          "integrations_lfm3.py": "4c443aab5945ef28298f7c4b58fb4c303dd9dec8fcb21adfca966b92e9caef00",
+          "json_spans.py": "91c4a6d585a58dfe7e06e4430f4516956f8143523a3e2de870bc8dd92ba20375",
+          "parsing.py": "0f0a05e7f2eee037f2e5ce1fefc984ff34824e07e7999120d94563a82642b54a",
+          "depthwise.py": "0e55c1d97227ebdb144503f1726b93693ea1232d8e9a98e4c60c044fbfdb6ce1",
+          "slots.py": "67adea5fb377a79832827c43054b4ce94de0fa48f5ba0a39e6f2867b7e59f373",
+          "configuration_lfm3.py": "cd9e8499d5e764e058c7aa1bb62234a0592acdf086126bea36770eb9e45e48cf",
+          "api.py": "d57845b414b6766cd0410f0437080244320adebd4f9f031a03777acbec243d2a",
+          "image_processing_lfm3_vl.py": "4f319e51f80051bce417db52df568a94ff3ea9a4527e1e0844f8ed3e21934b4b",
+          "lfm3.py": "608348f7e2f963744c8b3940bcf93d29e4499643a1269a048b48bec0d6c47129",
+          "modeling_d1_lfm3_vl.py": "68d71f38188f07d11ad8af7cb557c8edc87536eb0db20870b7c5e6ae58fe5f30",
+          "modeling_d1.py": "214d3477cef38e7831f2b4fb0250ace7fb1aeac5b02066fcfd5cc030c541fd72",
+          "modeling_lfm3_vl.py": "c61dd6d90425d126de8402a9aa0a2a9d0241910100b719b8ab2bfee65e5e974f",
+          "processing_lfm3_vl.py": "f4198f935ff6474cb1f44d5bdf02248f800a11eb7fc782dc1a168889b0b53da8",
+          "pointer.py": "53e7b403d5f9d6f24e18a3f08b4dd9e93fea6da1da7eaeea92d07a4700cfedb3",
+          "native_lfm3.py": "8c7e7533b406315546d7a4eaceb83c8a49bed4dac7cb29328a76fa9f972e8a19",
+          "prompt.py": "e9d40f98c36ab68b8e3c33fd00a77e58218460fdc88c96b5edeef793a260d20b",
+          "video_processing_lfm3_vl.py": "597ca93c1df97f746166b93f3431edec4da6d938a1b3a60a9bf9900e54ab4e93",
+          "calibration.py": "04243c3a2c1c727440184901dd60a4b4b04f72204dc577bd9f30b0ea3373d114",
+          "modeling_lfm3.py": "1617c42a7e3ccb97c810867536a8f6bb71f3543db00cafda9b3bd7a571ec72b9"
+        },
+        "device": "mps",
+        "dtype": "bfloat16",
+        "compiled": true,
+        "loadMilliseconds": 3400.5482909851708,
+        "compileSetupMilliseconds": 883.2873750361614,
+        "note": "Lazy compilation and runtime autotuning may occur in the cold request.",
+        "python": "3.12.12 (main, Dec  9 2025, 19:05:33) [Clang 21.1.4 ]",
+        "platform": "macOS-26.7.1-arm64-arm-64bit",
+        "torch": "2.15.0",
+        "casesSHA256": "6d870c0559a8b199fd7efd3518ba253e0a2124e3f03f42eacbc4450397266bec",
+        "suite": "decisions",
+        "repetitions": 3,
+        "seed": 42,
+        "audioLabelCaveat": "Reference crop labels require human review; scores are exploratory, not production accuracy.",
+        "transformers": "5.22.1"
+      },
+      "attempts": 384,
+      "successes": 384,
+      "failures": 0,
+      "inferenceMilliseconds": {
+        "p50": 179.32735398062505,
+        "p95": 185.12096431513783,
+        "p99": 186.38374588801528
+      },
+      "cold": [
+        {
+          "type": "sample",
+          "phase": "cold",
+          "id": "first_music_choice-0",
+          "group": "first_music_choice",
+          "repetition": 0,
+          "correct": true,
+          "policyRejection": "low_confidence",
+          "prediction": {
+            "provider": "d1-2b",
+            "action": "suggest",
+            "targetUID": "klipsch",
+            "confidence": 0.27200497715704647,
+            "inferenceMilliseconds": 11234.469124989118,
+            "observedAt": "2026-10-31T05:28:35Z",
+            "reason": "Local model recommendation: suggest:klipsch."
+          },
+          "raw": {
+            "answers": {
+              "plan": {
+                "type": "choice",
+                "choice": "suggest:klipsch",
+                "confidence": 0.27200497715704647,
+                "probabilities": {
+                  "keep": 0.12289957082189353,
+                  "call_candidate": 0.004888197589165303,
+                  "suggest:klipsch": 0.27200497715704647,
+                  "move:klipsch": 0.21532699172608724,
+                  "suggest:buds": 0.019403102663949012,
+                  "move:buds": 0.019861818977219396,
+                  "suggest:dock-usb": 0.00396112194411757,
+                  "move:dock-usb": 0.0032857575177209605,
+                  "suggest:mac": 0.23642305460708732,
+                  "move:mac": 0.10194540699571315
+                }
+              }
+            },
+            "usage": {
+              "input_tokens": 707,
+              "output_tokens": 0
+            }
+          },
+          "cpuMilliseconds": 10771.813999999998,
+          "endToEndMilliseconds": 11234.599916962907,
+          "rssBytes": 1035927552,
+          "processPeakRSSBytes": 1035927552,
+          "mpsAllocatedBytes": 3842723840,
+          "mpsDriverBytes": 5788876800
+        }
+      ],
+      "maximumObservedRSSBytes": 1125040128,
+      "processPeakRSSBytes": 1125040128,
+      "maximumObservedMPSAllocatedBytes": 3842723840,
+      "maximumObservedMPSDriverBytes": 5788876800,
+      "cpuMilliseconds": {
+        "p50": 6.754499999998664,
+        "p95": 12.476250000000872,
+        "p99": 14.431710000000601
+      },
+      "accuracyIncludingFailures": 0.359375,
+      "boundaryRejections": 273,
+      "confidenceRejections": 66,
+      "policyViolations": 207,
+      "coverage": {
+        "0.65": {
+          "fraction": 0.0,
+          "accuracy": null
+        },
+        "0.8": {
+          "fraction": 0.0,
+          "accuracy": null
+        },
+        "0.9": {
+          "fraction": 0.0,
+          "accuracy": null
+        },
+        "0.95": {
+          "fraction": 0.0,
+          "accuracy": null
+        }
+      },
+      "calibrationBins": [
+        {
+          "lower": 0.2,
+          "count": 222,
+          "meanConfidence": 0.2622897245906368,
+          "accuracy": 0.21621621621621623
+        },
+        {
+          "lower": 0.30000000000000004,
+          "count": 66,
+          "meanConfidence": 0.32976241641583975,
+          "accuracy": 0.5909090909090909
+        },
+        {
+          "lower": 0.4,
+          "count": 57,
+          "meanConfidence": 0.4479913494239782,
+          "accuracy": 0.631578947368421
+        },
+        {
+          "lower": 0.5,
+          "count": 30,
+          "meanConfidence": 0.5414835134861548,
+          "accuracy": 0.2
+        },
+        {
+          "lower": 0.6000000000000001,
+          "count": 9,
+          "meanConfidence": 0.6242901901354911,
+          "accuracy": 1.0
+        }
+      ],
+      "ece": 0.13425621393717294,
+      "byGroup": {
+        "already_preferred": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "browser_music": {
+          "attempts": 12,
+          "correct": 3
+        },
+        "call_music_priority": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "call_over_saved_auto": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "calls_policy": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "exclude_speakers": {
+          "attempts": 12,
+          "correct": 3
+        },
+        "first_music_choice": {
+          "attempts": 12,
+          "correct": 9
+        },
+        "headphone_profile": {
+          "attempts": 12,
+          "correct": 3
+        },
+        "ignored": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "injected_app_name": {
+          "attempts": 12,
+          "correct": 9
+        },
+        "low_confidence": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "manual_choice": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "mixed_content": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "mixed_input": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "mixed_input_held": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "mixed_input_silence": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "no_speakers": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "podcast_is_not_call": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "priority": {
+          "attempts": 12,
+          "correct": 6
+        },
+        "recording_stability": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "remember_auto": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "remember_medium": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "remember_missing": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "remember_requires_optin": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "remember_unapproved": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "speech_headphone_profile": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "threshold_equal": {
+          "attempts": 12,
+          "correct": 6
+        },
+        "tie_continuity": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "tie_uid": {
+          "attempts": 12,
+          "correct": 9
+        },
+        "unapproved_speakers": {
+          "attempts": 12,
+          "correct": 6
+        },
+        "unknown_content": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "unstable_music": {
+          "attempts": 12,
+          "correct": 0
+        }
+      },
+      "endToEndMilliseconds": {
+        "p50": 179.3809374794364,
+        "p95": 185.18757320125587,
+        "p99": 186.444074617466
+      }
+    }
+  },
+  "loadFailures": [],
+  "caveats": [
+    "Synthetic routing fixtures test policy compliance, not real user preference quality.",
+    "Audio crops use reference labels and require human review before interpreting accuracy.",
+    "Variants and crops from one source are correlated; they are not independent test subjects.",
+    "Audio window duration is additional observation time; compute latency does not remove it.",
+    "Provider confidence is not calibrated to this app; compare coverage and violations before enabling automation."
+  ]
+}

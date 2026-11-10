@@ -19,6 +19,9 @@ struct AudioDeviceInfo: Equatable {
     /// enumeration; a header drag updates it optimistically so the slider tracks without
     /// waiting for the next refresh.
     var hardwareVolume: Float? = nil
+    var outputRoleHint: OutputRole = .unassigned
+    var isAlive: Bool = true
+    var canBecomeDefaultOutput: Bool = true
 
     /// True for the private aggregate devices audio-router creates for routing.
     var isAudioRouterAggregate: Bool {
@@ -132,8 +135,37 @@ enum DeviceManager {
             nominalSampleRate: sampleRate,
             transportType: transport,
             isVolumeSettable: settable,
-            hardwareVolume: settable ? DeviceVolume.volume(deviceID) : nil
+            hardwareVolume: settable ? DeviceVolume.volume(deviceID) : nil,
+            outputRoleHint: roleHint(deviceID, transport: transport),
+            isAlive: CA.read(deviceID, CA.address(kAudioDevicePropertyDeviceIsAlive), default: UInt32(0)) == 1,
+            canBecomeDefaultOutput: CA.read(deviceID, CA.address(kAudioDevicePropertyDeviceCanBeDefaultDevice,
+                scope: kAudioObjectPropertyScopeOutput), default: UInt32(0)) == 1
         )
+    }
+
+    /// Hints only. USB describes a connection, not what is connected to the other end.
+    private static func roleHint(_ id: AudioDeviceID, transport: String) -> OutputRole {
+        let streams = CA.readArray(id, CA.address(kAudioDevicePropertyStreams,
+            scope: kAudioObjectPropertyScopeOutput), of: AudioObjectID.self)
+        let types = streams.compactMap { CA.read($0, CA.address(kAudioStreamPropertyTerminalType), default: UInt32(0)) }
+        if types.contains(kAudioStreamTerminalTypeHeadphones) { return .headphones }
+        if transport == "BuiltIn" { return .builtIn }
+        if ["HDMI", "DisplayPort"].contains(transport) { return .display }
+        if ["Virtual", "Aggregate"].contains(transport) { return .excluded }
+        return .unassigned
+    }
+
+    static func setDefaultOutput(uid: String) throws {
+        guard let device = findDevice(uid: uid), device.isAlive, device.canBecomeDefaultOutput,
+              !device.isAudioRouterAggregate else {
+            throw ControlError("The selected device is not available as a system output.")
+        }
+        let address = CA.address(kAudioHardwarePropertyDefaultOutputDevice)
+        guard CA.isSettable(AudioObjectID(kAudioObjectSystemObject), address),
+              CA.write(AudioObjectID(kAudioObjectSystemObject), address, device.id),
+              defaultOutputDeviceUID() == uid else {
+            throw ControlError("macOS did not switch the system output. The previous output may still be in use.")
+        }
     }
 
     private static func getDeviceName(_ deviceID: AudioDeviceID) -> String? {
@@ -221,6 +253,11 @@ enum DeviceManager {
         case kAudioDeviceTransportTypeUSB: return "USB"
         case kAudioDeviceTransportTypeBluetooth: return "Bluetooth"
         case kAudioDeviceTransportTypeBluetoothLE: return "BluetoothLE"
+        case kAudioDeviceTransportTypeHDMI: return "HDMI"
+        case kAudioDeviceTransportTypeDisplayPort: return "DisplayPort"
+        case kAudioDeviceTransportTypeAirPlay: return "AirPlay"
+        case kAudioDeviceTransportTypeThunderbolt: return "Thunderbolt"
+        case kAudioDeviceTransportTypeAggregate: return "Aggregate"
         case kAudioDeviceTransportTypePCI: return "PCI"
         case kAudioDeviceTransportTypeVirtual: return "Virtual"
         case kAudioDeviceTransportTypeFireWire: return "FireWire"

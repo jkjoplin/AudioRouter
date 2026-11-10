@@ -236,16 +236,13 @@ struct AddAppSheet: View {
                     Label("Volume", systemImage: "dial.medium")
                         .foregroundStyle(.secondary)
                         .frame(width: 84, alignment: .leading)
-                    // New routes start capped at 100%; the per-app "Allow 200%"
-                    // checkbox in the Routes pane unlocks boosting after adding.
-                    Slider(value: $volume, in: 0...1)
-                    Text("\(Int((volume * 100).rounded()))%")
-                        .font(.callout.monospacedDigit())
-                        .frame(width: 48, alignment: .trailing)
+                    // New routes start capped at 100%; the strip's "…" menu in the
+                    // Mixer ("Allow up to 200%") unlocks boosting after adding.
+                    CapsuleSlider(value: $volume, height: 24, accessibilityLabel: "Starting volume")
                 }
                 HStack {
                     Spacer().frame(width: 84)
-                    Text("Caps at 100%. Turn on “Allow 200%” on the route row after adding to boost.")
+                    Text("Caps at 100%. To boost, choose “Allow up to 200%” in the route's … menu after adding.")
                         .font(.caption2).foregroundStyle(.tertiary)
                     Spacer(minLength: 0)
                 }

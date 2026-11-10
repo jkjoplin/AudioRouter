@@ -17,8 +17,6 @@ struct PermissionsView: View {
                 .controlSize(.large)
             }
 
-            Divider()
-
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     PermissionRow(
@@ -48,7 +46,9 @@ struct PermissionsView: View {
 
                     tipDisclosure
                 }
-                .padding(20)
+                .padding(.horizontal, 24)
+                .padding(.top, 4)
+                .padding(.bottom, 24)
             }
         }
     }
@@ -79,12 +79,7 @@ struct PermissionsView: View {
             }
             Spacer(minLength: 8)
         }
-        .padding(16)
-        .background(.background.secondary, in: RoundedRectangle(cornerRadius: Brand.radiusCard, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: Brand.radiusCard, style: .continuous)
-                .strokeBorder(Color(nsColor: .separatorColor).opacity(0.6), lineWidth: 1)
-        )
+        .brandCard()
     }
 
     /// Gates the developer/terminal tip (issue #48) behind a collapsed disclosure — it's
@@ -139,12 +134,7 @@ struct PermissionsView: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(14)
-        .background(.background.secondary, in: RoundedRectangle(cornerRadius: Brand.radiusCard, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: Brand.radiusCard, style: .continuous)
-                .strokeBorder(Color(nsColor: .separatorColor).opacity(0.6), lineWidth: 1)
-        )
+        .brandCard(padding: 14)
     }
 }
 
@@ -189,14 +179,12 @@ private struct PermissionRow: View {
                 Button(grantLabel, action: grant).buttonStyle(.borderedProminent)
             }
         }
-        .padding(16)
-        .background(granted ? AnyShapeStyle(.background.secondary) : AnyShapeStyle(Brand.wash(Brand.accent, 0.07)),
-                    in: RoundedRectangle(cornerRadius: Brand.radiusCard, style: .continuous))
+        .brandCard()
         .overlay(
             RoundedRectangle(cornerRadius: Brand.radiusCard, style: .continuous)
-                .strokeBorder(granted ? AnyShapeStyle(Color(nsColor: .separatorColor).opacity(0.6))
-                                      : AnyShapeStyle(Brand.accent.opacity(0.35)),
+                .strokeBorder(granted ? AnyShapeStyle(.clear) : AnyShapeStyle(Brand.accent.opacity(0.35)),
                               lineWidth: 1)
+                .allowsHitTesting(false)
         )
     }
 

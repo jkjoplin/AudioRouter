@@ -141,6 +141,12 @@ struct RouteRecordingRing: @unchecked Sendable {
         tail.load(ordering: .acquiring) - head.load(ordering: .relaxed)
     }
 
+    /// Consumer-only discard when starting a new analysis session. Never resets the
+    /// producer's counter, so an in-flight write remains safe and can publish normally.
+    func discardAvailable() {
+        head.store(tail.load(ordering: .acquiring), ordering: .releasing)
+    }
+
     /// Copies up to `maxFrames` available frames into `dst` (interleaved stereo, so it must
     /// hold `maxFrames * 2` floats), advances `head`, and returns the frame count copied.
     /// Consumer thread only.

@@ -5,7 +5,7 @@ import Darwin  // proc_pidpath, to attribute a helper process to its owning .app
 
 /// Simple model for a process that is (or was recently) producing audio.
 /// Includes the HAL process *object ID* (AudioObjectID) which is what CATapDescription inits require (not the Unix pid).
-struct AudioProcessInfo {
+struct AudioProcessInfo: Sendable {
     let processObjectID: AudioObjectID
     let pid: pid_t
     let name: String
@@ -32,6 +32,33 @@ struct AudioProcessInfo {
 /// Detects processes that currently have active audio output using the Core Audio HAL
 /// process object list (available on macOS 14.2+ alongside the tap APIs).
 enum ProcessDetector {
+
+    /// Enumerate ALL process objects, including input-only apps. Filtering through the
+    /// playing-output list would miss a muted or listening-only call. No mic samples read.
+    static func listeningSources(purposes: [String: SourcePurpose]) -> [ListeningSource] {
+        var grouped: [String: ListeningSource] = [:]
+        for object in getProcessObjectList() {
+            guard let pid = getPID(for: object), pid > 0,
+                  pid != ProcessInfo.processInfo.processIdentifier else { continue }
+            let input = CA.read(object, CA.address(kAudioProcessPropertyIsRunningInput), default: UInt32(0)) == 1
+            let output = isRunningOutput(object)
+            guard input || output else { continue }
+            let info = resolveInfo(for: object, pid: pid)
+            guard let originalID = info.webAppBundleID ?? info.bundleID else { continue }
+            let id = (chromiumBrowserBundleID(forWebApp: originalID) ?? originalID).lowercased()
+            // Generic WebKit identity cannot safely select one web app or tab.
+            guard id != "com.apple.webkit.gpu", !ListeningAppCatalog.isRouter(id) else { continue }
+            let name = info.displayName
+            var source = grouped[id] ?? ListeningSource(id: id, name: name,
+                purpose: purposes[id] ?? ListeningAppCatalog.purpose(id: id, name: name))
+            source.runningInput = source.runningInput || input
+            source.runningOutput = source.runningOutput || output
+            source.processObjects.append(object)
+            source.processIDs.append(pid)
+            grouped[id] = source
+        }
+        return grouped.values.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+    }
 
     /// Returns processes that report `kAudioProcessPropertyIsRunningOutput`.
     static func listAudioProcesses() -> [AudioProcessInfo] {
@@ -133,6 +160,10 @@ enum ProcessDetector {
                 bundleID: app.bundleIdentifier
             )
             attachWebAppIdentity(to: &info)
+            if !info.isWebApp, let owner = owningApp(forPID: pid), let ownerID = owner.bundleID {
+                return AudioProcessInfo(processObjectID: processObjectID, pid: pid,
+                                        name: owner.name, bundleID: ownerID)
+            }
             return info
         }
 
@@ -240,6 +271,10 @@ enum ProcessDetector {
         "company.thebrowser.Browser": "Arc",
     ]
 
+    static func isChromiumBrowser(_ id: String) -> Bool {
+        chromiumBrowsers.keys.contains { $0.caseInsensitiveCompare(id) == .orderedSame }
+    }
+
     /// If `identifier` is a Chromium installed-web-app bundle id ("<browser>.app.<hash>" for a
     /// known browser), returns the parent browser bundle id; else nil. Routes should target
     /// this id (the browser as a whole), since the web app's audio can't be isolated.
@@ -276,6 +311,7 @@ enum ProcessDetector {
         "com.tinyspeck.slackmacgap",         // Slack
         "com.cisco.webexmeetingsapp",        // Cisco Webex Meetings
         "com.webex.meetingmanager",          // Webex (older)
+        "cisco-systems.spark",              // Webex desktop
         "com.skype.skype",                   // Skype
         "com.apple.facetime",                // FaceTime
         "org.whispersystems.signal-desktop", // Signal
@@ -288,6 +324,15 @@ enum ProcessDetector {
     static func isCommunicationsApp(_ bundleID: String?) -> Bool {
         guard let id = bundleID?.lowercased() else { return false }
         return communicationsApps.contains { id == $0 || id.hasPrefix($0 + ".") }
+    }
+
+    /// GatherV2 and its Electron helpers. Kept out of `communicationsApps` on purpose:
+    /// the office plays audio all day, so the "a call app is making sound" heuristic
+    /// must not treat it as a call. Pause/duck still skips a routed Gather process so
+    /// making room for a conversation can't silence Gather itself.
+    static func isGatherApp(_ bundleID: String?) -> Bool {
+        guard let id = bundleID?.lowercased() else { return false }
+        return id == "com.gather.gatherv2" || id.hasPrefix("com.gather.gatherv2.")
     }
 
     private static func processNameFallback(pid: pid_t) -> String? {

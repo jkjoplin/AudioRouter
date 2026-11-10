@@ -1,0 +1,50 @@
+[
+  {
+    "id": "vibeace",
+    "file": "Kevin_MacLeod_-_Vibe_Ace.ogg",
+    "url": "https://librosa.org/data/audio/Kevin_MacLeod_-_Vibe_Ace.ogg",
+    "sha256": "6c23aed3dd5aa57f2b1652ecab68d15d9b82ad257f54e639eb2880ca09bc118a",
+    "kind": "music",
+    "licenseFile": "licenses/vibeace.txt"
+  },
+  {
+    "id": "fishin",
+    "file": "Karissa_Hobbs_-_Lets_Go_Fishin.ogg",
+    "url": "https://librosa.org/data/audio/Karissa_Hobbs_-_Lets_Go_Fishin.ogg",
+    "sha256": "27b3667c396c1831511aa3c415fcf582b6e8be560cafb844c5b67b76b72c1cb3",
+    "kind": "music",
+    "licenseFile": "licenses/fishin.txt"
+  },
+  {
+    "id": "libri1",
+    "file": "5703-47212-0000.ogg",
+    "url": "https://librosa.org/data/audio/5703-47212-0000.ogg",
+    "sha256": "a284612b46af0535f7e1873758c4387bb8369f6dbbe192ffdec1f171108f98dd",
+    "kind": "speech",
+    "licenseFile": "licenses/libri1.txt"
+  },
+  {
+    "id": "libri2",
+    "file": "3436-172162-0000.ogg",
+    "url": "https://librosa.org/data/audio/3436-172162-0000.ogg",
+    "sha256": "780e482b52f2c8a500356babf60178ce005449cc171a8537eb3ef2961eb3e855",
+    "kind": "speech",
+    "licenseFile": "licenses/libri2.txt"
+  },
+  {
+    "id": "libri3",
+    "file": "198-209-0000.ogg",
+    "url": "https://librosa.org/data/audio/198-209-0000.ogg",
+    "sha256": "0473ba9613befa1026db5e254546f105aeffba8366b5468fc5e8d474d844ca1d",
+    "kind": "speech",
+    "licenseFile": "licenses/libri3.txt"
+  },
+  {
+    "id": "robin",
+    "file": "456440__inspectorj__bird-whistling-robin-single-13.ogg",
+    "url": "https://librosa.org/data/audio/456440__inspectorj__bird-whistling-robin-single-13.ogg",
+    "sha256": "57c2b861d028e25d7c086b48853f20eda1ae9a7a33e1125a1f3bec91539b4208",
+    "kind": "unknown",
+    "licenseFile": "licenses/robin.txt"
+  }
+]

@@ -39,7 +39,7 @@ struct SettingsView: View {
     }
 }
 
-/// "General" tab: app-level preferences. Currently the launch-at-login toggle.
+/// "General" tab: app-level preferences — launch at login and the resting island.
 private struct GeneralSettingsView: View {
     @Environment(AppStore.self) private var store
 
@@ -59,6 +59,18 @@ private struct GeneralSettingsView: View {
                             Label("Launch Audio Router at login", systemImage: "power").font(.headline)
                         }
                         Text("Starts Audio Router automatically when you log in and keeps it in the menu bar, so your routes and volume hotkeys are ready without launching it yourself. It stays out of the Dock.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(6)
+                }
+
+                GroupBox {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Toggle(isOn: Binding(get: { store.showsRestingIsland },
+                                             set: { store.showsRestingIsland = $0 })) {
+                            Label("Show the island at rest", systemImage: "capsule.fill").font(.headline)
+                        }
+                        Text("The island is the small pill under the menu bar. At rest it shows when routed audio is playing. When this is off, the island stays hidden until a volume change or a call opens it.")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading).padding(6)
@@ -128,13 +140,13 @@ private struct ProfilesSettingsSection: View {
     var body: some View {
         GroupBox {
             VStack(alignment: .leading, spacing: 10) {
-                Label("Profiles", systemImage: "square.stack.3d.up").font(.headline)
-                Text("A profile is a snapshot of which apps go to which devices. Save your current routes as a profile, then apply it later to restore the whole setup at once.")
+                Label("Presets", systemImage: "square.stack.3d.up").font(.headline)
+                Text("A preset is a snapshot of which apps go to which devices. Save your current routes as a preset, then apply it later to restore the whole setup at once. (Assistant profiles are different: they describe where kinds of audio belong.)")
                     .font(.caption).foregroundStyle(.secondary)
 
                 let names = store.profileNames
                 if names.isEmpty {
-                    Text("No saved profiles yet.")
+                    Text("No saved presets yet.")
                         .font(.callout).foregroundStyle(.tertiary)
                         .padding(.vertical, 2)
                 } else {
@@ -146,7 +158,7 @@ private struct ProfilesSettingsSection: View {
                 Divider().opacity(0.5)
 
                 HStack(spacing: 8) {
-                    TextField("New profile name", text: $newName)
+                    TextField("New preset name", text: $newName)
                         .textFieldStyle(.roundedBorder)
                         .onSubmit(saveCurrent)
                     Button("Save current routes") { saveCurrent() }
@@ -240,6 +252,31 @@ private struct CallsSettingsView: View {
                         .font(.callout).foregroundStyle(.secondary)
                 }
 
+                // The assistant's call priority supersedes the duck/pause flow below while it
+                // is on (AppStore's auto-pause paths early-return). Say so, instead of leaving
+                // settings that silently do nothing.
+                if store.listening.configuration.enabled {
+                    HStack(alignment: .top, spacing: 10) {
+                        IconTile(symbol: "sparkles", tint: Brand.accent, size: 28, filled: true)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("The Assistant is handling calls").font(.headline)
+                            Text("While it's on, its call priority replaces the automatic duck/pause below. Gather and Discord still feed it call signals. The manual Duck/Pause action keeps working.")
+                                .font(.caption).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Button("Open Assistant Settings") {
+                                store.selectedMainPane = .listening
+                                store.assistantTab = .advanced
+                                store.requestMainWindow()
+                            }
+                            .buttonStyle(.link)
+                            .font(.caption)
+                        }
+                    }
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Brand.accent.opacity(0.09)))
+                }
+
                 GroupBox {
                     VStack(alignment: .leading, spacing: 10) {
                         Label("Making room for a call", systemImage: "speaker.wave.2")
@@ -273,7 +310,7 @@ private struct CallsSettingsView: View {
                             .font(.caption).foregroundStyle(.secondary)
                         // Applies to both modes — pauseAllRoutes() skips comms apps before
                         // branching on duck vs. pause, so this isn't duck-only behavior.
-                        Text("Call apps you're routing (Discord, Zoom, Teams, …) stay at full volume — this only touches everything else, so it can't silence the call it's making room for.")
+                        Text("Call apps you're routing (Gather, Discord, Zoom, Teams, …) stay at full volume — this only touches everything else, so it can't silence the call it's making room for.")
                             .font(.caption2).foregroundStyle(.tertiary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading).padding(6)
@@ -286,7 +323,37 @@ private struct CallsSettingsView: View {
                                       ? "Auto-duck during calls" : "Auto-pause during calls",
                                   systemImage: "phone.arrow.up.right").font(.headline)
                         }
-                        Text("Detects a communications app producing audio (Discord, Zoom, Teams, …) and applies the action above — except to a routed communications app itself, which is left untouched. Connect Discord below for a precise “who's actually in my channel” signal instead.")
+                        Text("Detects a communications app producing audio (Zoom, Teams, Discord, …) and applies the action above. A routed call app, including Gather, is left untouched. Connect Gather below to duck only while you're actually in a conversation there, or Discord for voice-channel occupancy.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(6)
+                }
+
+                GroupBox {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Toggle(isOn: Binding(get: { store.connectGather },
+                                             set: { store.setGatherConnected($0) })) {
+                            Label("Connect Gather", systemImage: "person.2").font(.headline)
+                        }
+                        Text(store.gather.statusText)
+                            .font(.callout)
+                            .foregroundStyle(store.gather.isConnected ? Color.green : Color.secondary)
+                        if let email = store.gather.accountEmail, !email.isEmpty {
+                            Text(email).font(.caption).foregroundStyle(.secondary)
+                        }
+                        if store.gather.spaces.count > 1,
+                           store.gather.spaces.contains(where: { $0.id == store.gatherSpaceID }) {
+                            Picker("Office", selection: Binding(get: { store.gatherSpaceID },
+                                                               set: { store.selectGatherSpace($0) })) {
+                                ForEach(store.gather.spaces) { space in
+                                    Text(space.name).tag(space.id)
+                                }
+                            }
+                            .pickerStyle(.menu)
+                        }
+                        Button("Refresh login from Gather") { store.refreshGatherLogin() }
+                            .font(.caption)
+                        Text("Uses the Gather account already signed in on this Mac. Read-only — it watches who you're standing with and never moves your avatar. With the switch above turned on, other routes duck or pause only while at least one other person is in that conversation. Music stays up when you're alone, Busy, or in a focus area.")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading).padding(6)

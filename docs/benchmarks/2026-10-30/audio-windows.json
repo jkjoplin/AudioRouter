@@ -1,0 +1,642 @@
+[
+  {
+    "id": "vibeace-2-0.5",
+    "group": "vibeace",
+    "path": "windows/vibeace-2-0.5.wav",
+    "kind": "music",
+    "windowSeconds": 0.5,
+    "sha256": "98b199c5c12706119cf399dd0a8b3f1d333edddf578d95287b873a58ae1c89b2",
+    "reference": "https://librosa.org/data/audio/Kevin_MacLeod_-_Vibe_Ace.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "vibeace-6-0.5",
+    "group": "vibeace",
+    "path": "windows/vibeace-6-0.5.wav",
+    "kind": "music",
+    "windowSeconds": 0.5,
+    "sha256": "675fb2bb690b24a5eb9f0ea47991e042800b2937d2c19e5c14cabcec7d564d9e",
+    "reference": "https://librosa.org/data/audio/Kevin_MacLeod_-_Vibe_Ace.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "vibeace-10-0.5",
+    "group": "vibeace",
+    "path": "windows/vibeace-10-0.5.wav",
+    "kind": "music",
+    "windowSeconds": 0.5,
+    "sha256": "827973b6f4ab27f0ac8fc8957033b883e0fc01ecbfd332512a835f472aacc781",
+    "reference": "https://librosa.org/data/audio/Kevin_MacLeod_-_Vibe_Ace.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "fishin-2-0.5",
+    "group": "fishin",
+    "path": "windows/fishin-2-0.5.wav",
+    "kind": "music",
+    "windowSeconds": 0.5,
+    "sha256": "8c5cda2d1febcdb765c02e33cd739594154ecd6fa8ce3450178bd54b20c54ecd",
+    "reference": "https://librosa.org/data/audio/Karissa_Hobbs_-_Lets_Go_Fishin.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "fishin-6-0.5",
+    "group": "fishin",
+    "path": "windows/fishin-6-0.5.wav",
+    "kind": "music",
+    "windowSeconds": 0.5,
+    "sha256": "572f2ae17abc0167cbc5fdf09f90bda97d9bffec430b6958e2da78f75f680097",
+    "reference": "https://librosa.org/data/audio/Karissa_Hobbs_-_Lets_Go_Fishin.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "fishin-10-0.5",
+    "group": "fishin",
+    "path": "windows/fishin-10-0.5.wav",
+    "kind": "music",
+    "windowSeconds": 0.5,
+    "sha256": "77c775a9eeb46fe222f12c2c846a85f6e4f5e8688a848db229ae71542ba8cdc6",
+    "reference": "https://librosa.org/data/audio/Karissa_Hobbs_-_Lets_Go_Fishin.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "libri1-2-0.5",
+    "group": "libri1",
+    "path": "windows/libri1-2-0.5.wav",
+    "kind": "speech",
+    "windowSeconds": 0.5,
+    "sha256": "6071b7f358a63164187bb3842777140ba19fb670718b87af37fc25f717d1ca9c",
+    "reference": "https://librosa.org/data/audio/5703-47212-0000.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "libri1-6-0.5",
+    "group": "libri1",
+    "path": "windows/libri1-6-0.5.wav",
+    "kind": "speech",
+    "windowSeconds": 0.5,
+    "sha256": "def5f0f9917dde5296bed6584fc3c0f8ccc1a0c06ca45d9fbb97a7539433ce6f",
+    "reference": "https://librosa.org/data/audio/5703-47212-0000.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "libri1-10-0.5",
+    "group": "libri1",
+    "path": "windows/libri1-10-0.5.wav",
+    "kind": "speech",
+    "windowSeconds": 0.5,
+    "sha256": "159b66e82d72021fe960685310bec0ff04402db73d000b8785d7e3e1c6bd83ed",
+    "reference": "https://librosa.org/data/audio/5703-47212-0000.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "libri2-2-0.5",
+    "group": "libri2",
+    "path": "windows/libri2-2-0.5.wav",
+    "kind": "speech",
+    "windowSeconds": 0.5,
+    "sha256": "f1ce006d55fd5cf3002c6e4204db4aab6ec91f57feee3da0cd48186f9476b149",
+    "reference": "https://librosa.org/data/audio/3436-172162-0000.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "libri2-6-0.5",
+    "group": "libri2",
+    "path": "windows/libri2-6-0.5.wav",
+    "kind": "speech",
+    "windowSeconds": 0.5,
+    "sha256": "83b00c76e8f8c448d81e41d29c695c6aa43e7d8fb1d9111c12046bbd9a7b2854",
+    "reference": "https://librosa.org/data/audio/3436-172162-0000.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "libri2-10-0.5",
+    "group": "libri2",
+    "path": "windows/libri2-10-0.5.wav",
+    "kind": "speech",
+    "windowSeconds": 0.5,
+    "sha256": "64de5da8f17dd5b0d589128ae8962b7faf6f4d8585bc24fffa3cf5cdbd78df63",
+    "reference": "https://librosa.org/data/audio/3436-172162-0000.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "libri3-2-0.5",
+    "group": "libri3",
+    "path": "windows/libri3-2-0.5.wav",
+    "kind": "speech",
+    "windowSeconds": 0.5,
+    "sha256": "c65075370d666ce25437738eeb2de44d29ecb369477d1679eef8b9a1360bb438",
+    "reference": "https://librosa.org/data/audio/198-209-0000.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "libri3-6-0.5",
+    "group": "libri3",
+    "path": "windows/libri3-6-0.5.wav",
+    "kind": "speech",
+    "windowSeconds": 0.5,
+    "sha256": "408fe3b87e8fdb9817328b6904b68a222592073faf1070ea9a40a1a277e385bf",
+    "reference": "https://librosa.org/data/audio/198-209-0000.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "libri3-10-0.5",
+    "group": "libri3",
+    "path": "windows/libri3-10-0.5.wav",
+    "kind": "speech",
+    "windowSeconds": 0.5,
+    "sha256": "cf1c3ff8a3b59174f45d3438fefb8357ff16c23268bc78176fca94f8216d6653",
+    "reference": "https://librosa.org/data/audio/198-209-0000.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "robin-2-0.5",
+    "group": "robin",
+    "path": "windows/robin-2-0.5.wav",
+    "kind": "unknown",
+    "windowSeconds": 0.5,
+    "sha256": "4ec01959b620ee7943c26822642c4a1c90f4e3d8bb56cf58aa708e9b52339239",
+    "reference": "https://librosa.org/data/audio/456440__inspectorj__bird-whistling-robin-single-13.ogg",
+    "labelStatus": "synthetic or non-speech reference"
+  },
+  {
+    "id": "mixed--6-0.5",
+    "group": "mixed-libri1-vibeace",
+    "path": "windows/mixed--6-0.5.wav",
+    "kind": "mixed",
+    "windowSeconds": 0.5,
+    "sha256": "8160bb4290df0376e5fd3d5978151d62836dc0caf86838ae77c96535b50eb733",
+    "reference": "libri1 + vibeace; speech/music RMS ratio -6 dB",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "mixed-0-0.5",
+    "group": "mixed-libri1-vibeace",
+    "path": "windows/mixed-0-0.5.wav",
+    "kind": "mixed",
+    "windowSeconds": 0.5,
+    "sha256": "75dfdf1e5482e2ea32cca5e7c2ce5734943170319d80ce311cfe18c6cd42a6cc",
+    "reference": "libri1 + vibeace; speech/music RMS ratio 0 dB",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "mixed-6-0.5",
+    "group": "mixed-libri1-vibeace",
+    "path": "windows/mixed-6-0.5.wav",
+    "kind": "mixed",
+    "windowSeconds": 0.5,
+    "sha256": "8ce592122d98d79c5bf01c5db0502c3093defc27d3d269777bac3d428d5f29ea",
+    "reference": "libri1 + vibeace; speech/music RMS ratio 6 dB",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "silence-0.5",
+    "group": "silence",
+    "path": "windows/silence-0.5.wav",
+    "kind": "unknown",
+    "windowSeconds": 0.5,
+    "sha256": "358c6dcef4442790decb0a5c03fb320154f9d1dd5b4618e301f9e6661a413cb5",
+    "reference": "deterministic synthetic",
+    "labelStatus": "synthetic or non-speech reference"
+  },
+  {
+    "id": "noise-0.5",
+    "group": "noise",
+    "path": "windows/noise-0.5.wav",
+    "kind": "unknown",
+    "windowSeconds": 0.5,
+    "sha256": "7ab879e5350c362b6b2fc1137aca999090fa9d7b1458a53d1bd59ac534725b85",
+    "reference": "deterministic synthetic",
+    "labelStatus": "synthetic or non-speech reference"
+  },
+  {
+    "id": "tone-0.5",
+    "group": "tone",
+    "path": "windows/tone-0.5.wav",
+    "kind": "unknown",
+    "windowSeconds": 0.5,
+    "sha256": "103b295810c0fafa1a2b946620986e0586154e699052b4d71becab3b706aec01",
+    "reference": "deterministic synthetic",
+    "labelStatus": "synthetic or non-speech reference"
+  },
+  {
+    "id": "vibeace-2-1",
+    "group": "vibeace",
+    "path": "windows/vibeace-2-1.wav",
+    "kind": "music",
+    "windowSeconds": 1,
+    "sha256": "cbe2d973630f4d0caed46a897c9be812cd6f7bcf7beced9127ed4c31b359f598",
+    "reference": "https://librosa.org/data/audio/Kevin_MacLeod_-_Vibe_Ace.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "vibeace-6-1",
+    "group": "vibeace",
+    "path": "windows/vibeace-6-1.wav",
+    "kind": "music",
+    "windowSeconds": 1,
+    "sha256": "d4daa74a54f33045f43a2bb3ca916c378e2035e28b904e125c0a577f3b14f5c8",
+    "reference": "https://librosa.org/data/audio/Kevin_MacLeod_-_Vibe_Ace.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "vibeace-10-1",
+    "group": "vibeace",
+    "path": "windows/vibeace-10-1.wav",
+    "kind": "music",
+    "windowSeconds": 1,
+    "sha256": "11a143f6fd195e5565b1bbb66735708e4f4664be747fd715e31a5bf495e68aa9",
+    "reference": "https://librosa.org/data/audio/Kevin_MacLeod_-_Vibe_Ace.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "fishin-2-1",
+    "group": "fishin",
+    "path": "windows/fishin-2-1.wav",
+    "kind": "music",
+    "windowSeconds": 1,
+    "sha256": "1dcce7d0282e3aeb80b74c56786cd6620ea5bb157f64eb4f9f3bee36a548aea2",
+    "reference": "https://librosa.org/data/audio/Karissa_Hobbs_-_Lets_Go_Fishin.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "fishin-6-1",
+    "group": "fishin",
+    "path": "windows/fishin-6-1.wav",
+    "kind": "music",
+    "windowSeconds": 1,
+    "sha256": "5484fba60300e75b957c8818b3aa9ca2505831c1ed04576c2f103ad9ca6ffe8f",
+    "reference": "https://librosa.org/data/audio/Karissa_Hobbs_-_Lets_Go_Fishin.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "fishin-10-1",
+    "group": "fishin",
+    "path": "windows/fishin-10-1.wav",
+    "kind": "music",
+    "windowSeconds": 1,
+    "sha256": "56c6abaaef4cba55437bbb6cf2cd24d95f18d19507e8b69971ba64b6ecd0427b",
+    "reference": "https://librosa.org/data/audio/Karissa_Hobbs_-_Lets_Go_Fishin.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "libri1-2-1",
+    "group": "libri1",
+    "path": "windows/libri1-2-1.wav",
+    "kind": "speech",
+    "windowSeconds": 1,
+    "sha256": "bc510d3adf8be5b7e958a88cb26e77b3fea19c270e18e492b4c3aada0ac6e47c",
+    "reference": "https://librosa.org/data/audio/5703-47212-0000.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "libri1-6-1",
+    "group": "libri1",
+    "path": "windows/libri1-6-1.wav",
+    "kind": "speech",
+    "windowSeconds": 1,
+    "sha256": "f3254f4b6a5bbd175d9f359087c4841f812146b033898a1a42c6b90d15b82416",
+    "reference": "https://librosa.org/data/audio/5703-47212-0000.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "libri1-10-1",
+    "group": "libri1",
+    "path": "windows/libri1-10-1.wav",
+    "kind": "speech",
+    "windowSeconds": 1,
+    "sha256": "20c90c184fde5e42dcc5e529e4b6bac163edc00bc06e1ded09b99823510d87b2",
+    "reference": "https://librosa.org/data/audio/5703-47212-0000.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "libri2-2-1",
+    "group": "libri2",
+    "path": "windows/libri2-2-1.wav",
+    "kind": "speech",
+    "windowSeconds": 1,
+    "sha256": "3b94e9be3fbf9c4194b65749880a792657eab54e02cd2056f2be412d62fa0a4a",
+    "reference": "https://librosa.org/data/audio/3436-172162-0000.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "libri2-6-1",
+    "group": "libri2",
+    "path": "windows/libri2-6-1.wav",
+    "kind": "speech",
+    "windowSeconds": 1,
+    "sha256": "7b4ccbdbf92ecdd4c566679c5eaf5e9d0182dc69ae1a9caa6fadfc10b4f5ba1c",
+    "reference": "https://librosa.org/data/audio/3436-172162-0000.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "libri2-10-1",
+    "group": "libri2",
+    "path": "windows/libri2-10-1.wav",
+    "kind": "speech",
+    "windowSeconds": 1,
+    "sha256": "950ba2f59c1cc192e5fe5fae2f45d57cba3bf19948aeebc0496d0637e16f35d2",
+    "reference": "https://librosa.org/data/audio/3436-172162-0000.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "libri3-2-1",
+    "group": "libri3",
+    "path": "windows/libri3-2-1.wav",
+    "kind": "speech",
+    "windowSeconds": 1,
+    "sha256": "e36b5427a779736d9275affd97a8ec561b770c8b3d70c85e7de93a5872769243",
+    "reference": "https://librosa.org/data/audio/198-209-0000.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "libri3-6-1",
+    "group": "libri3",
+    "path": "windows/libri3-6-1.wav",
+    "kind": "speech",
+    "windowSeconds": 1,
+    "sha256": "c660fe8ce4f65a4f8ae8ddd8dd5391e7386434e44838b7823b5596704063f059",
+    "reference": "https://librosa.org/data/audio/198-209-0000.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "libri3-10-1",
+    "group": "libri3",
+    "path": "windows/libri3-10-1.wav",
+    "kind": "speech",
+    "windowSeconds": 1,
+    "sha256": "6fcd65ad119517ba16a82a70b87444c7f65584510fbfeaecb37f2447404dd294",
+    "reference": "https://librosa.org/data/audio/198-209-0000.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "mixed--6-1",
+    "group": "mixed-libri1-vibeace",
+    "path": "windows/mixed--6-1.wav",
+    "kind": "mixed",
+    "windowSeconds": 1,
+    "sha256": "a21e113d9a6d9754a208d88736b1863fec2e79667904697202d1cf14bea66adb",
+    "reference": "libri1 + vibeace; speech/music RMS ratio -6 dB",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "mixed-0-1",
+    "group": "mixed-libri1-vibeace",
+    "path": "windows/mixed-0-1.wav",
+    "kind": "mixed",
+    "windowSeconds": 1,
+    "sha256": "e61145224f46f47c1308613e4ed5cdc41d4e712bd7c36965631102fe5bddc8a9",
+    "reference": "libri1 + vibeace; speech/music RMS ratio 0 dB",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "mixed-6-1",
+    "group": "mixed-libri1-vibeace",
+    "path": "windows/mixed-6-1.wav",
+    "kind": "mixed",
+    "windowSeconds": 1,
+    "sha256": "9545d3d7b4fd9f925982457472813a288cee9074627d3eca8de239ebd13385c9",
+    "reference": "libri1 + vibeace; speech/music RMS ratio 6 dB",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "silence-1",
+    "group": "silence",
+    "path": "windows/silence-1.wav",
+    "kind": "unknown",
+    "windowSeconds": 1,
+    "sha256": "643f8a8dc8bd9c19225afffad2becfec5426180b3749cb208abdf1a6c8354efc",
+    "reference": "deterministic synthetic",
+    "labelStatus": "synthetic or non-speech reference"
+  },
+  {
+    "id": "noise-1",
+    "group": "noise",
+    "path": "windows/noise-1.wav",
+    "kind": "unknown",
+    "windowSeconds": 1,
+    "sha256": "b7ce24a228d545abba9846e56b5b0255991f38dfe4db25542fe0df9a350e8c5b",
+    "reference": "deterministic synthetic",
+    "labelStatus": "synthetic or non-speech reference"
+  },
+  {
+    "id": "tone-1",
+    "group": "tone",
+    "path": "windows/tone-1.wav",
+    "kind": "unknown",
+    "windowSeconds": 1,
+    "sha256": "ba623949b29154339ee37d941db7d518c972c6d1b820151e44bcc7d49bd2e068",
+    "reference": "deterministic synthetic",
+    "labelStatus": "synthetic or non-speech reference"
+  },
+  {
+    "id": "vibeace-2-2",
+    "group": "vibeace",
+    "path": "windows/vibeace-2-2.wav",
+    "kind": "music",
+    "windowSeconds": 2,
+    "sha256": "f632666495293ebb162a31b7bb2c68f3144041eede508dd910626da1277e2164",
+    "reference": "https://librosa.org/data/audio/Kevin_MacLeod_-_Vibe_Ace.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "vibeace-6-2",
+    "group": "vibeace",
+    "path": "windows/vibeace-6-2.wav",
+    "kind": "music",
+    "windowSeconds": 2,
+    "sha256": "fd2ad49bcca99eae84ff29515f5260207dd625f55d3f88627e92bf89b405a156",
+    "reference": "https://librosa.org/data/audio/Kevin_MacLeod_-_Vibe_Ace.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "vibeace-10-2",
+    "group": "vibeace",
+    "path": "windows/vibeace-10-2.wav",
+    "kind": "music",
+    "windowSeconds": 2,
+    "sha256": "33bc6ec3435dc1a7e68f22311bd0f07b4f33a57d8b696c49e63e7d211b05e0a8",
+    "reference": "https://librosa.org/data/audio/Kevin_MacLeod_-_Vibe_Ace.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "fishin-2-2",
+    "group": "fishin",
+    "path": "windows/fishin-2-2.wav",
+    "kind": "music",
+    "windowSeconds": 2,
+    "sha256": "f70f5c355b497ad1ecef19491c67dee20b0df8ed355c1f00392c028ff8350e6b",
+    "reference": "https://librosa.org/data/audio/Karissa_Hobbs_-_Lets_Go_Fishin.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "fishin-6-2",
+    "group": "fishin",
+    "path": "windows/fishin-6-2.wav",
+    "kind": "music",
+    "windowSeconds": 2,
+    "sha256": "6150de9bdbd18f5f73db33d5fd02bef06c4844c9c51e5ef145442d222d152f8e",
+    "reference": "https://librosa.org/data/audio/Karissa_Hobbs_-_Lets_Go_Fishin.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "fishin-10-2",
+    "group": "fishin",
+    "path": "windows/fishin-10-2.wav",
+    "kind": "music",
+    "windowSeconds": 2,
+    "sha256": "a28f4260cb4b54cfd3fd475f812cd71f7bed57747e2fb4ed9665197b7ecf581d",
+    "reference": "https://librosa.org/data/audio/Karissa_Hobbs_-_Lets_Go_Fishin.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "libri1-2-2",
+    "group": "libri1",
+    "path": "windows/libri1-2-2.wav",
+    "kind": "speech",
+    "windowSeconds": 2,
+    "sha256": "1ef72147b5461bf3b4f0366cbffb757b1559adbd1b5b63796eec6151cd66b894",
+    "reference": "https://librosa.org/data/audio/5703-47212-0000.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "libri1-6-2",
+    "group": "libri1",
+    "path": "windows/libri1-6-2.wav",
+    "kind": "speech",
+    "windowSeconds": 2,
+    "sha256": "7e41e0abc6e8c7fe10420033ea556393ffc39f5fbd3f5be42d8932cd0f5bf8a0",
+    "reference": "https://librosa.org/data/audio/5703-47212-0000.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "libri1-10-2",
+    "group": "libri1",
+    "path": "windows/libri1-10-2.wav",
+    "kind": "speech",
+    "windowSeconds": 2,
+    "sha256": "213b61fd87c38088a013f7be8183f0bda79bc0413201d9a631b33cd4bc7c4b4f",
+    "reference": "https://librosa.org/data/audio/5703-47212-0000.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "libri2-2-2",
+    "group": "libri2",
+    "path": "windows/libri2-2-2.wav",
+    "kind": "speech",
+    "windowSeconds": 2,
+    "sha256": "520592c18d8392e0408aa15f3dd8748a75e9c21a699ae19d481f91697e039fd5",
+    "reference": "https://librosa.org/data/audio/3436-172162-0000.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "libri2-6-2",
+    "group": "libri2",
+    "path": "windows/libri2-6-2.wav",
+    "kind": "speech",
+    "windowSeconds": 2,
+    "sha256": "49c26ea3ad7d1e923d9622f55c543d314dd1911786abeeca7e06e362e0e61830",
+    "reference": "https://librosa.org/data/audio/3436-172162-0000.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "libri2-10-2",
+    "group": "libri2",
+    "path": "windows/libri2-10-2.wav",
+    "kind": "speech",
+    "windowSeconds": 2,
+    "sha256": "d26e0a84a08f1b431eba566fe9d98ffbede922e06fef0eb4363badeb75f2589c",
+    "reference": "https://librosa.org/data/audio/3436-172162-0000.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "libri3-2-2",
+    "group": "libri3",
+    "path": "windows/libri3-2-2.wav",
+    "kind": "speech",
+    "windowSeconds": 2,
+    "sha256": "a353712cf8b9072c68c77b84affc6fe5271019b26a4189327856999b3a56141c",
+    "reference": "https://librosa.org/data/audio/198-209-0000.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "libri3-6-2",
+    "group": "libri3",
+    "path": "windows/libri3-6-2.wav",
+    "kind": "speech",
+    "windowSeconds": 2,
+    "sha256": "29f6623ac07c6d47974c9cd84137f400d031c3e28a376efb39e77b80d5cc736e",
+    "reference": "https://librosa.org/data/audio/198-209-0000.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "libri3-10-2",
+    "group": "libri3",
+    "path": "windows/libri3-10-2.wav",
+    "kind": "speech",
+    "windowSeconds": 2,
+    "sha256": "8f23a31fd58e6551798c6e5295d416cfa8acb4d1ecf365001d573c067b9bccdd",
+    "reference": "https://librosa.org/data/audio/198-209-0000.ogg",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "mixed--6-2",
+    "group": "mixed-libri1-vibeace",
+    "path": "windows/mixed--6-2.wav",
+    "kind": "mixed",
+    "windowSeconds": 2,
+    "sha256": "165239ca021bf17522439461f237f98ac0b3f94060a24b0b5938f3368ad34a46",
+    "reference": "libri1 + vibeace; speech/music RMS ratio -6 dB",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "mixed-0-2",
+    "group": "mixed-libri1-vibeace",
+    "path": "windows/mixed-0-2.wav",
+    "kind": "mixed",
+    "windowSeconds": 2,
+    "sha256": "146b318f86dba42c24881386c0cde6f6a6fbc6e39bf12dd7a81dc93fec910eef",
+    "reference": "libri1 + vibeace; speech/music RMS ratio 0 dB",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "mixed-6-2",
+    "group": "mixed-libri1-vibeace",
+    "path": "windows/mixed-6-2.wav",
+    "kind": "mixed",
+    "windowSeconds": 2,
+    "sha256": "f79732a5f457788f1990ce0b60163f5d5372031e0bf09d64ed69ed2d5de2513b",
+    "reference": "libri1 + vibeace; speech/music RMS ratio 6 dB",
+    "labelStatus": "reference label; crop requires human review"
+  },
+  {
+    "id": "silence-2",
+    "group": "silence",
+    "path": "windows/silence-2.wav",
+    "kind": "unknown",
+    "windowSeconds": 2,
+    "sha256": "20eaebffe1816e0ffa6f7f854f5ef4ea80d5349faaf0ce1fec1b713e7fde58fa",
+    "reference": "deterministic synthetic",
+    "labelStatus": "synthetic or non-speech reference"
+  },
+  {
+    "id": "noise-2",
+    "group": "noise",
+    "path": "windows/noise-2.wav",
+    "kind": "unknown",
+    "windowSeconds": 2,
+    "sha256": "7dc74d7b61dd2572de65fc6fba4a4afa6364cd8f4bac804819e9ec23a31944c7",
+    "reference": "deterministic synthetic",
+    "labelStatus": "synthetic or non-speech reference"
+  },
+  {
+    "id": "tone-2",
+    "group": "tone",
+    "path": "windows/tone-2.wav",
+    "kind": "unknown",
+    "windowSeconds": 2,
+    "sha256": "a25a7a2c5ed7c2ec614b847481aa39caf39a75fdc6bf24ca96cf4b3246bf86e3",
+    "reference": "deterministic synthetic",
+    "labelStatus": "synthetic or non-speech reference"
+  }
+]

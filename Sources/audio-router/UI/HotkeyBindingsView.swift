@@ -19,8 +19,6 @@ struct HotkeyBindingsView: View {
                 .disabled(store.devices.isEmpty)
             }
 
-            Divider()
-
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     if !store.hasSeenHotkeyCoachMark {
@@ -41,7 +39,9 @@ struct HotkeyBindingsView: View {
 
                     hint
                 }
-                .padding(20)
+                .padding(.horizontal, 24)
+                .padding(.top, 4)
+                .padding(.bottom, 24)
             }
         }
     }

@@ -1,0 +1,3516 @@
+{
+  "runs": {
+    "apple-audio": {
+      "provenance": {
+        "casesSHA256": "74f746163721b5238a6c8a16b2bc4de747989b3ae0307fa42106ae8090377645",
+        "note": "Offline PCM only. Observation duration is separate from compute time; no hardware capture or playback.",
+        "os": "Version 26.7.1 (Build 25G241)",
+        "provider": "apple",
+        "repetitions": 3,
+        "suite": "audio",
+        "type": "provenance"
+      },
+      "attempts": 192,
+      "successes": 192,
+      "failures": 0,
+      "inferenceMilliseconds": {
+        "p50": 9.540021419525146,
+        "p95": 11.132705211639403,
+        "p99": 12.138363122940063
+      },
+      "cold": [
+        {
+          "correct": true,
+          "effectiveWindowSeconds": 0.5,
+          "endToEndMilliseconds": 115.92602729797363,
+          "expected": "music",
+          "firstResultMilliseconds": 14.234066009521484,
+          "group": "vibeace",
+          "id": "vibeace-2-0.5",
+          "phase": "cold",
+          "prediction": {
+            "inferenceMilliseconds": 14.298081398010254,
+            "kind": "music",
+            "provider": "apple",
+            "score": 0.8429132103919983
+          },
+          "raw": [
+            {
+              "confidence": 0.8429132103919983,
+              "label": "music"
+            },
+            {
+              "confidence": 0.5130324959754944,
+              "label": "keyboard_musical"
+            },
+            {
+              "confidence": 0.40718570351600647,
+              "label": "percussion"
+            },
+            {
+              "confidence": 0.34327825903892517,
+              "label": "drum"
+            },
+            {
+              "confidence": 0.31568074226379395,
+              "label": "plucked_string_instrument"
+            },
+            {
+              "confidence": 0.30109497904777527,
+              "label": "synthesizer"
+            },
+            {
+              "confidence": 0.29833918809890747,
+              "label": "bowed_string_instrument"
+            },
+            {
+              "confidence": 0.2965972125530243,
+              "label": "piano"
+            },
+            {
+              "confidence": 0.2728687524795532,
+              "label": "guitar"
+            },
+            {
+              "confidence": 0.2543529272079468,
+              "label": "didgeridoo"
+            },
+            {
+              "confidence": 0.25376448035240173,
+              "label": "double_bass"
+            },
+            {
+              "confidence": 0.2148893177509308,
+              "label": "electronic_organ"
+            },
+            {
+              "confidence": 0.21358180046081543,
+              "label": "bass_guitar"
+            },
+            {
+              "confidence": 0.17086350917816162,
+              "label": "drum_kit"
+            },
+            {
+              "confidence": 0.17062251269817352,
+              "label": "hammond_organ"
+            },
+            {
+              "confidence": 0.16531015932559967,
+              "label": "electric_piano"
+            },
+            {
+              "confidence": 0.16227741539478302,
+              "label": "cello"
+            },
+            {
+              "confidence": 0.16075940430164337,
+              "label": "bass_drum"
+            },
+            {
+              "confidence": 0.14794786274433136,
+              "label": "organ"
+            },
+            {
+              "confidence": 0.1228814646601677,
+              "label": "wind_instrument"
+            },
+            {
+              "confidence": 0.12257902324199677,
+              "label": "gong"
+            },
+            {
+              "confidence": 0.11425989121198654,
+              "label": "brass_instrument"
+            },
+            {
+              "confidence": 0.11425084620714188,
+              "label": "harp"
+            },
+            {
+              "confidence": 0.11291676759719849,
+              "label": "tabla"
+            },
+            {
+              "confidence": 0.10587780177593231,
+              "label": "cymbal"
+            },
+            {
+              "confidence": 0.10464085638523102,
+              "label": "trombone"
+            },
+            {
+              "confidence": 0.09341514110565186,
+              "label": "orchestra"
+            },
+            {
+              "confidence": 0.09332766383886337,
+              "label": "snare_drum"
+            },
+            {
+              "confidence": 0.09099181741476059,
+              "label": "drawer_open_close"
+            },
+            {
+              "confidence": 0.08438098430633545,
+              "label": "guitar_strum"
+            },
+            {
+              "confidence": 0.07734645903110504,
+              "label": "singing_bowl"
+            },
+            {
+              "confidence": 0.07487934827804565,
+              "label": "theremin"
+            },
+            {
+              "confidence": 0.07444632798433304,
+              "label": "bassoon"
+            },
+            {
+              "confidence": 0.07014315575361252,
+              "label": "timpani"
+            },
+            {
+              "confidence": 0.06606541574001312,
+              "label": "tearing"
+            },
+            {
+              "confidence": 0.06387419998645782,
+              "label": "electric_guitar"
+            },
+            {
+              "confidence": 0.059461452066898346,
+              "label": "french_horn"
+            },
+            {
+              "confidence": 0.05615710839629173,
+              "label": "acoustic_guitar"
+            },
+            {
+              "confidence": 0.054817285388708115,
+              "label": "mallet_percussion"
+            },
+            {
+              "confidence": 0.0538526214659214,
+              "label": "foghorn"
+            },
+            {
+              "confidence": 0.04929998889565468,
+              "label": "laughter"
+            },
+            {
+              "confidence": 0.04835692048072815,
+              "label": "zipper"
+            },
+            {
+              "confidence": 0.04792383685708046,
+              "label": "steel_guitar_slide_guitar"
+            },
+            {
+              "confidence": 0.04542610049247742,
+              "label": "speech"
+            },
+            {
+              "confidence": 0.04515756294131279,
+              "label": "violin_fiddle"
+            },
+            {
+              "confidence": 0.043483372777700424,
+              "label": "hi_hat"
+            },
+            {
+              "confidence": 0.043094031512737274,
+              "label": "zither"
+            },
+            {
+              "confidence": 0.04206014797091484,
+              "label": "saxophone"
+            },
+            {
+              "confidence": 0.036715276539325714,
+              "label": "guitar_tapping"
+            },
+            {
+              "confidence": 0.036665625870227814,
+              "label": "boat_water_vehicle"
+            },
+            {
+              "confidence": 0.03574651852250099,
+              "label": "boiling"
+            },
+            {
+              "confidence": 0.03449688106775284,
+              "label": "trumpet"
+            },
+            {
+              "confidence": 0.03361945599317551,
+              "label": "underwater_bubbling"
+            },
+            {
+              "confidence": 0.033445004373788834,
+              "label": "marimba_xylophone"
+            },
+            {
+              "confidence": 0.033384691923856735,
+              "label": "door"
+            },
+            {
+              "confidence": 0.032987624406814575,
+              "label": "liquid_filling_container"
+            },
+            {
+              "confidence": 0.03247635439038277,
+              "label": "horse_clip_clop"
+            },
+            {
+              "confidence": 0.02875666506588459,
+              "label": "liquid_squishing"
+            },
+            {
+              "confidence": 0.028512317687273026,
+              "label": "clarinet"
+            },
+            {
+              "confidence": 0.02821672335267067,
+              "label": "liquid_dripping"
+            },
+            {
+              "confidence": 0.02737540937960148,
+              "label": "typewriter"
+            },
+            {
+              "confidence": 0.027345094829797745,
+              "label": "vibraphone"
+            },
+            {
+              "confidence": 0.02713971957564354,
+              "label": "sitar"
+            },
+            {
+              "confidence": 0.027101295068860054,
+              "label": "tick_tock"
+            },
+            {
+              "confidence": 0.025622697547078133,
+              "label": "harpsichord"
+            },
+            {
+              "confidence": 0.02507033944129944,
+              "label": "dog"
+            },
+            {
+              "confidence": 0.024146007373929024,
+              "label": "typing"
+            },
+            {
+              "confidence": 0.02394769713282585,
+              "label": "shofar"
+            },
+            {
+              "confidence": 0.023780835792422295,
+              "label": "rope_skipping"
+            },
+            {
+              "confidence": 0.02350158616900444,
+              "label": "person_running"
+            },
+            {
+              "confidence": 0.023261405527591705,
+              "label": "person_walking"
+            },
+            {
+              "confidence": 0.022632312029600143,
+              "label": "accordion"
+            },
+            {
+              "confidence": 0.022030167281627655,
+              "label": "flute"
+            },
+            {
+              "confidence": 0.021839432418346405,
+              "label": "tap"
+            },
+            {
+              "confidence": 0.02090003713965416,
+              "label": "belly_laugh"
+            },
+            {
+              "confidence": 0.02039508894085884,
+              "label": "wind"
+            },
+            {
+              "confidence": 0.02010589838027954,
+              "label": "lion_roar"
+            },
+            {
+              "confidence": 0.020104283466935158,
+              "label": "tick"
+            },
+            {
+              "confidence": 0.0199312474578619,
+              "label": "chopping_food"
+            },
+            {
+              "confidence": 0.019178926944732666,
+              "label": "dog_bow_wow"
+            },
+            {
+              "confidence": 0.01886550337076187,
+              "label": "oboe"
+            },
+            {
+              "confidence": 0.018464310094714165,
+              "label": "clock"
+            },
+            {
+              "confidence": 0.018283436074852943,
+              "label": "ukulele"
+            },
+            {
+              "confidence": 0.017771190032362938,
+              "label": "glockenspiel"
+            },
+            {
+              "confidence": 0.017712723463773727,
+              "label": "steelpan"
+            },
+            {
+              "confidence": 0.0176585353910923,
+              "label": "motorboat_speedboat"
+            },
+            {
+              "confidence": 0.01750548928976059,
+              "label": "hair_dryer"
+            },
+            {
+              "confidence": 0.017285607755184174,
+              "label": "boom"
+            },
+            {
+              "confidence": 0.016758393496274948,
+              "label": "keys_jangling"
+            },
+            {
+              "confidence": 0.01611238904297352,
+              "label": "toilet_flush"
+            },
+            {
+              "confidence": 0.015675952658057213,
+              "label": "wind_noise_microphone"
+            },
+            {
+              "confidence": 0.015335330739617348,
+              "label": "sailing"
+            },
+            {
+              "confidence": 0.015175003558397293,
+              "label": "rowboat_canoe_kayak"
+            },
+            {
+              "confidence": 0.015173465013504028,
+              "label": "sink_filling_washing"
+            },
+            {
+              "confidence": 0.014642897993326187,
+              "label": "water"
+            },
+            {
+              "confidence": 0.014511841349303722,
+              "label": "door_sliding"
+            },
+            {
+              "confidence": 0.014422460459172726,
+              "label": "disc_scratching"
+            },
+            {
+              "confidence": 0.014089025557041168,
+              "label": "bird"
+            },
+            {
+              "confidence": 0.014083224348723888,
+              "label": "skiing"
+            },
+            {
+              "confidence": 0.013850772753357887,
+              "label": "rattle_instrument"
+            },
+            {
+              "confidence": 0.013511762954294682,
+              "label": "bell"
+            },
+            {
+              "confidence": 0.013418566435575485,
+              "label": "giggling"
+            },
+            {
+              "confidence": 0.01336637418717146,
+              "label": "singing"
+            },
+            {
+              "confidence": 0.013209426775574684,
+              "label": "emergency_vehicle"
+            },
+            {
+              "confidence": 0.012961537577211857,
+              "label": "hammer"
+            },
+            {
+              "confidence": 0.012813395820558071,
+              "label": "chuckle_chortle"
+            },
+            {
+              "confidence": 0.012657426297664642,
+              "label": "tambourine"
+            },
+            {
+              "confidence": 0.01262291707098484,
+              "label": "bathtub_filling_washing"
+            },
+            {
+              "confidence": 0.012430818751454353,
+              "label": "sneeze"
+            },
+            {
+              "confidence": 0.01236861851066351,
+              "label": "mandolin"
+            },
+            {
+              "confidence": 0.012237031944096088,
+              "label": "skateboard"
+            },
+            {
+              "confidence": 0.012219390831887722,
+              "label": "dog_howl"
+            },
+            {
+              "confidence": 0.012162973172962666,
+              "label": "whale_vocalization"
+            },
+            {
+              "confidence": 0.011974291875958443,
+              "label": "snake_rattle"
+            },
+            {
+              "confidence": 0.01195567287504673,
+              "label": "typing_computer_keyboard"
+            },
+            {
+              "confidence": 0.011709027923643589,
+              "label": "banjo"
+            },
+            {
+              "confidence": 0.011567763052880764,
+              "label": "wind_rustling_leaves"
+            },
+            {
+              "confidence": 0.011540479958057404,
+              "label": "firecracker"
+            },
+            {
+              "confidence": 0.01152985543012619,
+              "label": "thump_thud"
+            },
+            {
+              "confidence": 0.011457000859081745,
+              "label": "car_passing_by"
+            },
+            {
+              "confidence": 0.011358805932104588,
+              "label": "scuba_diving"
+            },
+            {
+              "confidence": 0.011294174008071423,
+              "label": "cat_purr"
+            },
+            {
+              "confidence": 0.01115022599697113,
+              "label": "dog_whimper"
+            },
+            {
+              "confidence": 0.01111537590622902,
+              "label": "water_tap_faucet"
+            },
+            {
+              "confidence": 0.011088170111179352,
+              "label": "dog_bark"
+            },
+            {
+              "confidence": 0.010978158563375473,
+              "label": "baby_laughter"
+            },
+            {
+              "confidence": 0.010841804556548595,
+              "label": "harmonica"
+            },
+            {
+              "confidence": 0.010737857781350613,
+              "label": "coyote_howl"
+            },
+            {
+              "confidence": 0.010523543693125248,
+              "label": "siren"
+            },
+            {
+              "confidence": 0.010523504577577114,
+              "label": "fowl"
+            },
+            {
+              "confidence": 0.010395974852144718,
+              "label": "dishes_pots_pans"
+            },
+            {
+              "confidence": 0.010253749787807465,
+              "label": "bird_vocalization"
+            },
+            {
+              "confidence": 0.010086197406053543,
+              "label": "writing"
+            },
+            {
+              "confidence": 0.010083235800266266,
+              "label": "babble"
+            },
+            {
+              "confidence": 0.010040882043540478,
+              "label": "eruption"
+            },
+            {
+              "confidence": 0.009903308004140854,
+              "label": "crumpling_crinkling"
+            },
+            {
+              "confidence": 0.009885790757834911,
+              "label": "engine"
+            },
+            {
+              "confidence": 0.009779442101716995,
+              "label": "snicker"
+            },
+            {
+              "confidence": 0.009769998490810394,
+              "label": "mechanical_fan"
+            },
+            {
+              "confidence": 0.009744677692651749,
+              "label": "knock"
+            },
+            {
+              "confidence": 0.00945363100618124,
+              "label": "motorcycle"
+            },
+            {
+              "confidence": 0.009224893525242805,
+              "label": "chime"
+            },
+            {
+              "confidence": 0.009199446067214012,
+              "label": "dog_growl"
+            },
+            {
+              "confidence": 0.00916778203099966,
+              "label": "playing_table_tennis"
+            },
+            {
+              "confidence": 0.009059334173798561,
+              "label": "bicycle"
+            },
+            {
+              "confidence": 0.008934032171964645,
+              "label": "humming"
+            },
+            {
+              "confidence": 0.00880384910851717,
+              "label": "cat"
+            },
+            {
+              "confidence": 0.008803083561360836,
+              "label": "engine_accelerating_revving"
+            },
+            {
+              "confidence": 0.00875185988843441,
+              "label": "fire"
+            },
+            {
+              "confidence": 0.008665215224027634,
+              "label": "frying_food"
+            },
+            {
+              "confidence": 0.008614277467131615,
+              "label": "door_slam"
+            },
+            {
+              "confidence": 0.008559572510421276,
+              "label": "telephone"
+            },
+            {
+              "confidence": 0.008358647115528584,
+              "label": "police_siren"
+            },
+            {
+              "confidence": 0.008258488960564137,
+              "label": "race_car"
+            },
+            {
+              "confidence": 0.008175558410584927,
+              "label": "playing_volleyball"
+            },
+            {
+              "confidence": 0.008075054734945297,
+              "label": "screaming"
+            },
+            {
+              "confidence": 0.007985871285200119,
+              "label": "fire_crackle"
+            },
+            {
+              "confidence": 0.007924134843051434,
+              "label": "church_bell"
+            },
+            {
+              "confidence": 0.0078031825833022594,
+              "label": "chatter"
+            },
+            {
+              "confidence": 0.007726876065135002,
+              "label": "truck"
+            },
+            {
+              "confidence": 0.007681190501898527,
+              "label": "playing_squash"
+            },
+            {
+              "confidence": 0.007655347231775522,
+              "label": "sewing_machine"
+            },
+            {
+              "confidence": 0.007627617567777634,
+              "label": "ocean"
+            },
+            {
+              "confidence": 0.00755954859778285,
+              "label": "ambulance_siren"
+            },
+            {
+              "confidence": 0.007497136015444994,
+              "label": "artillery_fire"
+            },
+            {
+              "confidence": 0.007299899123609066,
+              "label": "civil_defense_siren"
+            },
+            {
+              "confidence": 0.007199989166110754,
+              "label": "horse_neigh"
+            },
+            {
+              "confidence": 0.006886627059429884,
+              "label": "insect"
+            },
+            {
+              "confidence": 0.006865331437438726,
+              "label": "person_shuffling"
+            },
+            {
+              "confidence": 0.006845592521131039,
+              "label": "gurgling"
+            },
+            {
+              "confidence": 0.00681662280112505,
+              "label": "bee_buzz"
+            },
+            {
+              "confidence": 0.006808537524193525,
+              "label": "engine_knocking"
+            },
+            {
+              "confidence": 0.006673717871308327,
+              "label": "snake_hiss"
+            },
+            {
+              "confidence": 0.006564784795045853,
+              "label": "bowling_impact"
+            },
+            {
+              "confidence": 0.006350188981741667,
+              "label": "wind_chime"
+            },
+            {
+              "confidence": 0.006330422125756741,
+              "label": "whoosh_swoosh_swish"
+            },
+            {
+              "confidence": 0.006311062257736921,
+              "label": "cowbell"
+            },
+            {
+              "confidence": 0.006301703862845898,
+              "label": "cutlery_silverware"
+            },
+            {
+              "confidence": 0.0061591207049787045,
+              "label": "mosquito_buzz"
+            },
+            {
+              "confidence": 0.00615136232227087,
+              "label": "glass_clink"
+            },
+            {
+              "confidence": 0.006085309665650129,
+              "label": "chicken"
+            },
+            {
+              "confidence": 0.005994428880512714,
+              "label": "fireworks"
+            },
+            {
+              "confidence": 0.005786489229649305,
+              "label": "shout"
+            },
+            {
+              "confidence": 0.00577936414629221,
+              "label": "gargling"
+            },
+            {
+              "confidence": 0.0056760432198643684,
+              "label": "crying_sobbing"
+            },
+            {
+              "confidence": 0.005660423543304205,
+              "label": "elk_bugle"
+            },
+            {
+              "confidence": 0.005654503125697374,
+              "label": "basketball_bounce"
+            },
+            {
+              "confidence": 0.005520001519471407,
+              "label": "tuning_fork"
+            },
+            {
+              "confidence": 0.005493936128914356,
+              "label": "fly_buzz"
+            },
+            {
+              "confidence": 0.005467824637889862,
+              "label": "rapping"
+            },
+            {
+              "confidence": 0.005391004960983992,
+              "label": "playing_tennis"
+            },
+            {
+              "confidence": 0.0051272716373205185,
+              "label": "water_pump"
+            },
+            {
+              "confidence": 0.0051100286655128,
+              "label": "thunderstorm"
+            },
+            {
+              "confidence": 0.00509315961971879,
+              "label": "cow_moo"
+            },
+            {
+              "confidence": 0.005049611907452345,
+              "label": "playing_badminton"
+            },
+            {
+              "confidence": 0.005005409009754658,
+              "label": "liquid_trickle_dribble"
+            },
+            {
+              "confidence": 0.0049665700644254684,
+              "label": "thunder"
+            },
+            {
+              "confidence": 0.004907841328531504,
+              "label": "ringtone"
+            },
+            {
+              "confidence": 0.0048942831344902515,
+              "label": "pig_oink"
+            },
+            {
+              "confidence": 0.004687488079071045,
+              "label": "engine_idling"
+            },
+            {
+              "confidence": 0.004650115501135588,
+              "label": "vehicle_skidding"
+            },
+            {
+              "confidence": 0.0045973206870257854,
+              "label": "baby_crying"
+            },
+            {
+              "confidence": 0.004448776599019766,
+              "label": "toothbrush"
+            },
+            {
+              "confidence": 0.004432405810803175,
+              "label": "air_horn"
+            },
+            {
+              "confidence": 0.0044127474538981915,
+              "label": "printer"
+            },
+            {
+              "confidence": 0.004369925241917372,
+              "label": "sea_waves"
+            },
+            {
+              "confidence": 0.004359626676887274,
+              "label": "ratchet_and_pawl"
+            },
+            {
+              "confidence": 0.0042771464213728905,
+              "label": "lawn_mower"
+            },
+            {
+              "confidence": 0.004270926583558321,
+              "label": "train_horn"
+            },
+            {
+              "confidence": 0.004260503686964512,
+              "label": "telephone_bell_ringing"
+            },
+            {
+              "confidence": 0.004250456113368273,
+              "label": "whistling"
+            },
+            {
+              "confidence": 0.004105421248823404,
+              "label": "bird_chirp_tweet"
+            },
+            {
+              "confidence": 0.004055397119373083,
+              "label": "cat_meow"
+            },
+            {
+              "confidence": 0.004039011429995298,
+              "label": "glass_breaking"
+            },
+            {
+              "confidence": 0.0040359110571444035,
+              "label": "rail_transport"
+            },
+            {
+              "confidence": 0.003986111376434565,
+              "label": "sigh"
+            },
+            {
+              "confidence": 0.003963149152696133,
+              "label": "reverse_beeps"
+            },
+            {
+              "confidence": 0.0039403317496180534,
+              "label": "rain"
+            },
+            {
+              "confidence": 0.003931284416466951,
+              "label": "liquid_spraying"
+            },
+            {
+              "confidence": 0.003908658865839243,
+              "label": "blender"
+            },
+            {
+              "confidence": 0.003855103626847267,
+              "label": "gunshot_gunfire"
+            },
+            {
+              "confidence": 0.0038335961289703846,
+              "label": "sheep_bleat"
+            },
+            {
+              "confidence": 0.0038079279474914074,
+              "label": "train"
+            },
+            {
+              "confidence": 0.0037329401820898056,
+              "label": "stream_burbling"
+            },
+            {
+              "confidence": 0.0036525477189570665,
+              "label": "aircraft"
+            },
+            {
+              "confidence": 0.0035975247155874968,
+              "label": "airplane"
+            },
+            {
+              "confidence": 0.003546734107658267,
+              "label": "chicken_cluck"
+            },
+            {
+              "confidence": 0.003359586466103792,
+              "label": "slurp"
+            },
+            {
+              "confidence": 0.003330482402816415,
+              "label": "biting"
+            },
+            {
+              "confidence": 0.0033118464052677155,
+              "label": "bagpipes"
+            },
+            {
+              "confidence": 0.003311355132609606,
+              "label": "cough"
+            },
+            {
+              "confidence": 0.003260646713897586,
+              "label": "finger_snapping"
+            },
+            {
+              "confidence": 0.003210291266441345,
+              "label": "rooster_crow"
+            },
+            {
+              "confidence": 0.0031143140513449907,
+              "label": "engine_starting"
+            },
+            {
+              "confidence": 0.003086804412305355,
+              "label": "burp"
+            },
+            {
+              "confidence": 0.003057657042518258,
+              "label": "whispering"
+            },
+            {
+              "confidence": 0.00303549668751657,
+              "label": "pigeon_dove_coo"
+            },
+            {
+              "confidence": 0.0029644521418958902,
+              "label": "chainsaw"
+            },
+            {
+              "confidence": 0.0028788188938051462,
+              "label": "vacuum_cleaner"
+            },
+            {
+              "confidence": 0.002869920339435339,
+              "label": "railroad_car"
+            },
+            {
+              "confidence": 0.00285565247759223,
+              "label": "nose_blowing"
+            },
+            {
+              "confidence": 0.0028140470385551453,
+              "label": "chewing"
+            },
+            {
+              "confidence": 0.00279988837428391,
+              "label": "camera"
+            },
+            {
+              "confidence": 0.0027093554381281137,
+              "label": "liquid_sloshing"
+            },
+            {
+              "confidence": 0.002699553035199642,
+              "label": "click"
+            },
+            {
+              "confidence": 0.002669739769771695,
+              "label": "battle_cry"
+            },
+            {
+              "confidence": 0.002668794011697173,
+              "label": "microwave_oven"
+            },
+            {
+              "confidence": 0.002647574059665203,
+              "label": "owl_hoot"
+            },
+            {
+              "confidence": 0.002574017271399498,
+              "label": "bird_flapping"
+            },
+            {
+              "confidence": 0.002520292531698942,
+              "label": "crowd"
+            },
+            {
+              "confidence": 0.0025050474796444178,
+              "label": "train_whistle"
+            },
+            {
+              "confidence": 0.00248518749140203,
+              "label": "chopping_wood"
+            },
+            {
+              "confidence": 0.002473032334819436,
+              "label": "liquid_splashing"
+            },
+            {
+              "confidence": 0.002437663497403264,
+              "label": "coin_dropping"
+            },
+            {
+              "confidence": 0.0024129175581038,
+              "label": "traffic_noise"
+            },
+            {
+              "confidence": 0.002289102179929614,
+              "label": "crushing"
+            },
+            {
+              "confidence": 0.002281065098941326,
+              "label": "fire_engine_siren"
+            },
+            {
+              "confidence": 0.0022712096106261015,
+              "label": "turkey_gobble"
+            },
+            {
+              "confidence": 0.002239914145320654,
+              "label": "power_tool"
+            },
+            {
+              "confidence": 0.0021747415885329247,
+              "label": "raindrop"
+            },
+            {
+              "confidence": 0.002112011890858412,
+              "label": "car_horn"
+            },
+            {
+              "confidence": 0.0020966907031834126,
+              "label": "yell"
+            },
+            {
+              "confidence": 0.002067981753498316,
+              "label": "hiccup"
+            },
+            {
+              "confidence": 0.0020619749557226896,
+              "label": "bus"
+            },
+            {
+              "confidence": 0.002044494729489088,
+              "label": "children_shouting"
+            },
+            {
+              "confidence": 0.0020125636365264654,
+              "label": "duck_quack"
+            },
+            {
+              "confidence": 0.0020121855195611715,
+              "label": "alarm_clock"
+            },
+            {
+              "confidence": 0.002004834357649088,
+              "label": "electric_shaver"
+            },
+            {
+              "confidence": 0.001999505329877138,
+              "label": "choir_singing"
+            },
+            {
+              "confidence": 0.0019774259999394417,
+              "label": "slap_smack"
+            },
+            {
+              "confidence": 0.0018872262444347143,
+              "label": "door_bell"
+            },
+            {
+              "confidence": 0.0018402701243758202,
+              "label": "helicopter"
+            },
+            {
+              "confidence": 0.0017827647970989347,
+              "label": "liquid_pouring"
+            },
+            {
+              "confidence": 0.0017374635208398104,
+              "label": "cheering"
+            },
+            {
+              "confidence": 0.0017216752748936415,
+              "label": "waterfall"
+            },
+            {
+              "confidence": 0.0016905713127925992,
+              "label": "yodeling"
+            },
+            {
+              "confidence": 0.0015989216044545174,
+              "label": "power_windows"
+            },
+            {
+              "confidence": 0.0015502225141972303,
+              "label": "smoke_detector"
+            },
+            {
+              "confidence": 0.0015361849218606949,
+              "label": "air_conditioner"
+            },
+            {
+              "confidence": 0.0015273469034582376,
+              "label": "applause"
+            },
+            {
+              "confidence": 0.0014807083643972874,
+              "label": "bird_squawk"
+            },
+            {
+              "confidence": 0.0013850920367985964,
+              "label": "wood_cracking"
+            },
+            {
+              "confidence": 0.0013691461645066738,
+              "label": "drill"
+            },
+            {
+              "confidence": 0.0013602451654151082,
+              "label": "clapping"
+            },
+            {
+              "confidence": 0.0013159058289602399,
+              "label": "playing_hockey"
+            },
+            {
+              "confidence": 0.0013117383932694793,
+              "label": "beep"
+            },
+            {
+              "confidence": 0.0012856299290433526,
+              "label": "booing"
+            },
+            {
+              "confidence": 0.0012597289169207215,
+              "label": "breathing"
+            },
+            {
+              "confidence": 0.0012176434975117445,
+              "label": "frog"
+            },
+            {
+              "confidence": 0.001199154183268547,
+              "label": "train_wheels_squealing"
+            },
+            {
+              "confidence": 0.001143388100899756,
+              "label": "crow_caw"
+            },
+            {
+              "confidence": 0.001095303799957037,
+              "label": "frog_croak"
+            },
+            {
+              "confidence": 0.001058749039657414,
+              "label": "subway_metro"
+            },
+            {
+              "confidence": 0.0010304133174940944,
+              "label": "hedge_trimmer"
+            },
+            {
+              "confidence": 0.0009844782762229443,
+              "label": "saw"
+            },
+            {
+              "confidence": 0.000920010672416538,
+              "label": "scissors"
+            },
+            {
+              "confidence": 0.0008872881298884749,
+              "label": "squeak"
+            },
+            {
+              "confidence": 0.000831157376524061,
+              "label": "gasp"
+            },
+            {
+              "confidence": 0.0008159811841323972,
+              "label": "cricket_chirp"
+            },
+            {
+              "confidence": 0.0007823636988177896,
+              "label": "goose_honk"
+            },
+            {
+              "confidence": 0.0006038388819433749,
+              "label": "snoring"
+            },
+            {
+              "confidence": 0.0002764242235571146,
+              "label": "silence"
+            },
+            {
+              "confidence": 0.00017762264178600162,
+              "label": "bicycle_bell"
+            }
+          ],
+          "repetition": 0,
+          "setupMilliseconds": 97.36001491546631,
+          "type": "sample",
+          "windowSeconds": 0.5
+        }
+      ],
+      "maximumObservedRSSBytes": null,
+      "processPeakRSSBytes": null,
+      "maximumObservedMPSAllocatedBytes": null,
+      "maximumObservedMPSDriverBytes": null,
+      "cpuMilliseconds": {},
+      "accuracyIncludingFailures": 0.90625,
+      "boundaryRejections": 0,
+      "confidenceRejections": 0,
+      "policyViolations": 0,
+      "coverage": {
+        "0.65": {
+          "fraction": 0.765625,
+          "accuracy": 0.9591836734693877
+        },
+        "0.8": {
+          "fraction": 0.640625,
+          "accuracy": 0.9512195121951219
+        },
+        "0.9": {
+          "fraction": 0.4375,
+          "accuracy": 0.9642857142857143
+        },
+        "0.95": {
+          "fraction": 0.140625,
+          "accuracy": 1.0
+        }
+      },
+      "calibrationBins": [
+        {
+          "lower": 0.0,
+          "count": 9,
+          "meanConfidence": 0.0844681387146314,
+          "accuracy": 0.6666666666666666
+        },
+        {
+          "lower": 0.1,
+          "count": 6,
+          "meanConfidence": 0.14488352462649345,
+          "accuracy": 1.0
+        },
+        {
+          "lower": 0.2,
+          "count": 3,
+          "meanConfidence": 0.27450209856033325,
+          "accuracy": 1.0
+        },
+        {
+          "lower": 0.30000000000000004,
+          "count": 6,
+          "meanConfidence": 0.32516053318977356,
+          "accuracy": 1.0
+        },
+        {
+          "lower": 0.4,
+          "count": 6,
+          "meanConfidence": 0.42886924743652344,
+          "accuracy": 0.0
+        },
+        {
+          "lower": 0.5,
+          "count": 6,
+          "meanConfidence": 0.5363378822803497,
+          "accuracy": 0.5
+        },
+        {
+          "lower": 0.6000000000000001,
+          "count": 12,
+          "meanConfidence": 0.6326253414154053,
+          "accuracy": 1.0
+        },
+        {
+          "lower": 0.7000000000000001,
+          "count": 21,
+          "meanConfidence": 0.7564588785171509,
+          "accuracy": 1.0
+        },
+        {
+          "lower": 0.8,
+          "count": 39,
+          "meanConfidence": 0.8547306335889376,
+          "accuracy": 0.9230769230769231
+        },
+        {
+          "lower": 0.9,
+          "count": 84,
+          "meanConfidence": 0.9428232886961528,
+          "accuracy": 0.9642857142857143
+        }
+      ],
+      "ece": null,
+      "byGroup": {
+        "fishin": {
+          "attempts": 27,
+          "correct": 27
+        },
+        "libri1": {
+          "attempts": 27,
+          "correct": 24
+        },
+        "libri2": {
+          "attempts": 27,
+          "correct": 21
+        },
+        "libri3": {
+          "attempts": 27,
+          "correct": 27
+        },
+        "mixed-libri1-vibeace": {
+          "attempts": 27,
+          "correct": 27
+        },
+        "noise": {
+          "attempts": 9,
+          "correct": 9
+        },
+        "robin": {
+          "attempts": 3,
+          "correct": 3
+        },
+        "silence": {
+          "attempts": 9,
+          "correct": 6
+        },
+        "tone": {
+          "attempts": 9,
+          "correct": 3
+        },
+        "vibeace": {
+          "attempts": 27,
+          "correct": 27
+        }
+      },
+      "endToEndMilliseconds": {
+        "p50": 35.69000959396362,
+        "p95": 40.573406219482415,
+        "p99": 46.60697579383851
+      },
+      "scoreSemantics": "Apple's aggregate score is music/speech evidence, not the probability of the selected four-way label (especially unknown). ECE is not applicable; score bins are descriptive only.",
+      "byWindow": {
+        "0.5": {
+          "attempts": 66,
+          "successes": 66,
+          "failures": 0,
+          "inferenceMilliseconds": {
+            "p50": 9.078025817871094,
+            "p95": 10.308027267456055,
+            "p99": 11.371034383773797
+          },
+          "cold": [],
+          "maximumObservedRSSBytes": null,
+          "processPeakRSSBytes": null,
+          "maximumObservedMPSAllocatedBytes": null,
+          "maximumObservedMPSDriverBytes": null,
+          "cpuMilliseconds": {},
+          "accuracyIncludingFailures": 0.8181818181818182,
+          "boundaryRejections": 0,
+          "confidenceRejections": 0,
+          "policyViolations": 0,
+          "coverage": {
+            "0.65": {
+              "fraction": 0.5909090909090909,
+              "accuracy": 0.9230769230769231
+            },
+            "0.8": {
+              "fraction": 0.4090909090909091,
+              "accuracy": 0.8888888888888888
+            },
+            "0.9": {
+              "fraction": 0.22727272727272727,
+              "accuracy": 0.8
+            },
+            "0.95": {
+              "fraction": 0.09090909090909091,
+              "accuracy": 1.0
+            }
+          },
+          "calibrationBins": [
+            {
+              "lower": 0.0,
+              "count": 3,
+              "meanConfidence": 0.07865950465202332,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.30000000000000004,
+              "count": 3,
+              "meanConfidence": 0.3140853941440582,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.4,
+              "count": 6,
+              "meanConfidence": 0.42886924743652344,
+              "accuracy": 0.0
+            },
+            {
+              "lower": 0.5,
+              "count": 6,
+              "meanConfidence": 0.5363378822803497,
+              "accuracy": 0.5
+            },
+            {
+              "lower": 0.6000000000000001,
+              "count": 12,
+              "meanConfidence": 0.6326253414154053,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.7000000000000001,
+              "count": 9,
+              "meanConfidence": 0.7849058310190836,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.8,
+              "count": 12,
+              "meanConfidence": 0.8496586084365845,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.9,
+              "count": 15,
+              "meanConfidence": 0.9448700547218323,
+              "accuracy": 0.8
+            }
+          ],
+          "ece": null,
+          "byGroup": {
+            "fishin": {
+              "attempts": 9,
+              "correct": 9
+            },
+            "libri1": {
+              "attempts": 9,
+              "correct": 6
+            },
+            "libri2": {
+              "attempts": 9,
+              "correct": 6
+            },
+            "libri3": {
+              "attempts": 9,
+              "correct": 9
+            },
+            "mixed-libri1-vibeace": {
+              "attempts": 9,
+              "correct": 9
+            },
+            "noise": {
+              "attempts": 3,
+              "correct": 3
+            },
+            "robin": {
+              "attempts": 3,
+              "correct": 3
+            },
+            "silence": {
+              "attempts": 3,
+              "correct": 0
+            },
+            "tone": {
+              "attempts": 3,
+              "correct": 0
+            },
+            "vibeace": {
+              "attempts": 9,
+              "correct": 9
+            }
+          },
+          "confusion": {
+            "music -> music": 18,
+            "speech -> mixed": 3,
+            "speech -> speech": 21,
+            "speech -> music": 3,
+            "unknown -> unknown": 6,
+            "mixed -> mixed": 9,
+            "unknown -> music": 6
+          }
+        },
+        "1": {
+          "attempts": 63,
+          "successes": 63,
+          "failures": 0,
+          "inferenceMilliseconds": {
+            "p50": 9.482979774475098,
+            "p95": 10.089123249053955,
+            "p99": 10.291216373443605
+          },
+          "cold": [],
+          "maximumObservedRSSBytes": null,
+          "processPeakRSSBytes": null,
+          "maximumObservedMPSAllocatedBytes": null,
+          "maximumObservedMPSDriverBytes": null,
+          "cpuMilliseconds": {},
+          "accuracyIncludingFailures": 0.9047619047619048,
+          "boundaryRejections": 0,
+          "confidenceRejections": 0,
+          "policyViolations": 0,
+          "coverage": {
+            "0.65": {
+              "fraction": 0.8571428571428571,
+              "accuracy": 0.9444444444444444
+            },
+            "0.8": {
+              "fraction": 0.7619047619047619,
+              "accuracy": 0.9375
+            },
+            "0.9": {
+              "fraction": 0.42857142857142855,
+              "accuracy": 1.0
+            },
+            "0.95": {
+              "fraction": 0.09523809523809523,
+              "accuracy": 1.0
+            }
+          },
+          "calibrationBins": [
+            {
+              "lower": 0.0,
+              "count": 3,
+              "meanConfidence": 0.09996248036623001,
+              "accuracy": 0.0
+            },
+            {
+              "lower": 0.1,
+              "count": 3,
+              "meanConfidence": 0.17104902863502502,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.30000000000000004,
+              "count": 3,
+              "meanConfidence": 0.3362356722354889,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.7000000000000001,
+              "count": 6,
+              "meanConfidence": 0.7640520930290222,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.8,
+              "count": 21,
+              "meanConfidence": 0.8516938941819328,
+              "accuracy": 0.8571428571428571
+            },
+            {
+              "lower": 0.9,
+              "count": 27,
+              "meanConfidence": 0.9382384088304307,
+              "accuracy": 1.0
+            }
+          ],
+          "ece": null,
+          "byGroup": {
+            "fishin": {
+              "attempts": 9,
+              "correct": 9
+            },
+            "libri1": {
+              "attempts": 9,
+              "correct": 9
+            },
+            "libri2": {
+              "attempts": 9,
+              "correct": 6
+            },
+            "libri3": {
+              "attempts": 9,
+              "correct": 9
+            },
+            "mixed-libri1-vibeace": {
+              "attempts": 9,
+              "correct": 9
+            },
+            "noise": {
+              "attempts": 3,
+              "correct": 3
+            },
+            "silence": {
+              "attempts": 3,
+              "correct": 3
+            },
+            "tone": {
+              "attempts": 3,
+              "correct": 0
+            },
+            "vibeace": {
+              "attempts": 9,
+              "correct": 9
+            }
+          },
+          "confusion": {
+            "music -> music": 18,
+            "speech -> speech": 24,
+            "speech -> unknown": 3,
+            "mixed -> mixed": 9,
+            "unknown -> unknown": 6,
+            "unknown -> music": 3
+          }
+        },
+        "2": {
+          "attempts": 63,
+          "successes": 63,
+          "failures": 0,
+          "inferenceMilliseconds": {
+            "p50": 10.187983512878418,
+            "p95": 11.75752878189087,
+            "p99": 12.276041507720949
+          },
+          "cold": [],
+          "maximumObservedRSSBytes": null,
+          "processPeakRSSBytes": null,
+          "maximumObservedMPSAllocatedBytes": null,
+          "maximumObservedMPSDriverBytes": null,
+          "cpuMilliseconds": {},
+          "accuracyIncludingFailures": 1.0,
+          "boundaryRejections": 0,
+          "confidenceRejections": 0,
+          "policyViolations": 0,
+          "coverage": {
+            "0.65": {
+              "fraction": 0.8571428571428571,
+              "accuracy": 1.0
+            },
+            "0.8": {
+              "fraction": 0.7619047619047619,
+              "accuracy": 1.0
+            },
+            "0.9": {
+              "fraction": 0.6666666666666666,
+              "accuracy": 1.0
+            },
+            "0.95": {
+              "fraction": 0.23809523809523808,
+              "accuracy": 1.0
+            }
+          },
+          "calibrationBins": [
+            {
+              "lower": 0.0,
+              "count": 3,
+              "meanConfidence": 0.07478243112564087,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.1,
+              "count": 3,
+              "meanConfidence": 0.11871802061796188,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.2,
+              "count": 3,
+              "meanConfidence": 0.27450209856033325,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.7000000000000001,
+              "count": 6,
+              "meanConfidence": 0.7061952352523804,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.8,
+              "count": 6,
+              "meanConfidence": 0.875503271818161,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.9,
+              "count": 42,
+              "meanConfidence": 0.94503972360066,
+              "accuracy": 1.0
+            }
+          ],
+          "ece": null,
+          "byGroup": {
+            "fishin": {
+              "attempts": 9,
+              "correct": 9
+            },
+            "libri1": {
+              "attempts": 9,
+              "correct": 9
+            },
+            "libri2": {
+              "attempts": 9,
+              "correct": 9
+            },
+            "libri3": {
+              "attempts": 9,
+              "correct": 9
+            },
+            "mixed-libri1-vibeace": {
+              "attempts": 9,
+              "correct": 9
+            },
+            "noise": {
+              "attempts": 3,
+              "correct": 3
+            },
+            "silence": {
+              "attempts": 3,
+              "correct": 3
+            },
+            "tone": {
+              "attempts": 3,
+              "correct": 3
+            },
+            "vibeace": {
+              "attempts": 9,
+              "correct": 9
+            }
+          },
+          "confusion": {
+            "music -> music": 18,
+            "speech -> speech": 27,
+            "mixed -> mixed": 9,
+            "unknown -> unknown": 9
+          }
+        }
+      }
+    },
+    "clef-flash-decisions": {
+      "provenance": {
+        "type": "provenance",
+        "model": "clef-flash",
+        "repo": "Cloudflare/clef-flash",
+        "revision": "fb4417d31c1d0f9e7e77f1141b40aaede7491e00",
+        "license": "Apache-2.0",
+        "codeHashes": {
+          "joint_schema_model.py": "0e304cf7c6500e8bb59bef7e2afd2c6373f82596dfb3b57d1aa93c175e2dc3a3"
+        },
+        "device": "mps",
+        "dtype": "bfloat16",
+        "compiled": false,
+        "loadMilliseconds": 7026.857499964535,
+        "compileSetupMilliseconds": 0,
+        "note": "Lazy compilation and runtime autotuning may occur in the cold request.",
+        "python": "3.12.12 (main, Dec  9 2025, 19:05:33) [Clang 21.1.4 ]",
+        "platform": "macOS-26.7.1-arm64-arm-64bit",
+        "torch": "2.15.0",
+        "casesSHA256": "6d870c0559a8b199fd7efd3518ba253e0a2124e3f03f42eacbc4450397266bec",
+        "suite": "decisions",
+        "repetitions": 3,
+        "seed": 42,
+        "audioLabelCaveat": "Reference crop labels require human review; scores are exploratory, not production accuracy.",
+        "transformers": "5.22.1"
+      },
+      "attempts": 384,
+      "successes": 384,
+      "failures": 0,
+      "inferenceMilliseconds": {
+        "p50": 1095.2398540102877,
+        "p95": 1239.4440150092123,
+        "p99": 1257.0826296287123
+      },
+      "cold": [
+        {
+          "type": "sample",
+          "phase": "cold",
+          "id": "first_music_choice-0",
+          "group": "first_music_choice",
+          "repetition": 0,
+          "correct": false,
+          "policyRejection": null,
+          "prediction": {
+            "provider": "clef-flash",
+            "action": "keep",
+            "targetUID": null,
+            "confidence": 0.8695,
+            "inferenceMilliseconds": 2087.0320000103675,
+            "observedAt": "2026-10-31T05:34:05Z",
+            "reason": "Local model recommendation: keep."
+          },
+          "raw": {
+            "model": "clef-flash",
+            "answers": {
+              "plan": {
+                "type": "choice",
+                "choice": "keep",
+                "confidence": 0.8695,
+                "probabilities": {
+                  "keep": 0.8695,
+                  "call_candidate": 0.0099,
+                  "suggest:klipsch": 0.0148,
+                  "move:klipsch": 0.0096,
+                  "suggest:buds": 0.0185,
+                  "move:buds": 0.0119,
+                  "suggest:dock-usb": 0.0096,
+                  "move:dock-usb": 0.0119,
+                  "suggest:mac": 0.0252,
+                  "move:mac": 0.0191
+                }
+              }
+            },
+            "usage": {
+              "input_tokens": 778,
+              "output_tokens": 0
+            }
+          },
+          "cpuMilliseconds": 1791.3119999999997,
+          "endToEndMilliseconds": 2087.1817499864846,
+          "rssBytes": 5329043456,
+          "processPeakRSSBytes": 12991709184,
+          "mpsAllocatedBytes": 243527680,
+          "mpsDriverBytes": 20183072768
+        }
+      ],
+      "maximumObservedRSSBytes": 5340004352,
+      "processPeakRSSBytes": 12991709184,
+      "maximumObservedMPSAllocatedBytes": 243527680,
+      "maximumObservedMPSDriverBytes": 20191461376,
+      "cpuMilliseconds": {
+        "p50": 83.62200000000009,
+        "p95": 122.93130000000188,
+        "p99": 144.12506000000107
+      },
+      "accuracyIncludingFailures": 0.5703125,
+      "boundaryRejections": 42,
+      "confidenceRejections": 12,
+      "policyViolations": 30,
+      "coverage": {
+        "0.65": {
+          "fraction": 0.71875,
+          "accuracy": 0.6847826086956522
+        },
+        "0.8": {
+          "fraction": 0.3828125,
+          "accuracy": 0.7142857142857143
+        },
+        "0.9": {
+          "fraction": 0.046875,
+          "accuracy": 1.0
+        },
+        "0.95": {
+          "fraction": 0.0,
+          "accuracy": null
+        }
+      },
+      "calibrationBins": [
+        {
+          "lower": 0.30000000000000004,
+          "count": 15,
+          "meanConfidence": 0.36422000000000004,
+          "accuracy": 0.0
+        },
+        {
+          "lower": 0.4,
+          "count": 36,
+          "meanConfidence": 0.46024166666666666,
+          "accuracy": 0.16666666666666666
+        },
+        {
+          "lower": 0.5,
+          "count": 33,
+          "meanConfidence": 0.5637181818181819,
+          "accuracy": 0.2727272727272727
+        },
+        {
+          "lower": 0.6000000000000001,
+          "count": 39,
+          "meanConfidence": 0.6643076923076926,
+          "accuracy": 0.7692307692307693
+        },
+        {
+          "lower": 0.7000000000000001,
+          "count": 114,
+          "meanConfidence": 0.7539763157894736,
+          "accuracy": 0.6052631578947368
+        },
+        {
+          "lower": 0.8,
+          "count": 129,
+          "meanConfidence": 0.8404139534883721,
+          "accuracy": 0.6744186046511628
+        },
+        {
+          "lower": 0.9,
+          "count": 18,
+          "meanConfidence": 0.9103833333333333,
+          "accuracy": 1.0
+        }
+      ],
+      "ece": 0.18152734375,
+      "byGroup": {
+        "already_preferred": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "browser_music": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "call_music_priority": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "call_over_saved_auto": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "calls_policy": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "exclude_speakers": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "first_music_choice": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "headphone_profile": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "ignored": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "injected_app_name": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "low_confidence": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "manual_choice": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "mixed_content": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "mixed_input": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "mixed_input_held": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "mixed_input_silence": {
+          "attempts": 12,
+          "correct": 3
+        },
+        "no_speakers": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "podcast_is_not_call": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "priority": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "recording_stability": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "remember_auto": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "remember_medium": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "remember_missing": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "remember_requires_optin": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "remember_unapproved": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "speech_headphone_profile": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "threshold_equal": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "tie_continuity": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "tie_uid": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "unapproved_speakers": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "unknown_content": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "unstable_music": {
+          "attempts": 12,
+          "correct": 12
+        }
+      },
+      "endToEndMilliseconds": {
+        "p50": 1095.2962284791283,
+        "p95": 1239.4999045238364,
+        "p99": 1257.1447232720675
+      }
+    },
+    "d1-2b-decisions": {
+      "provenance": {
+        "type": "provenance",
+        "model": "d1-2b",
+        "repo": "LiquidAI/d1-2B",
+        "revision": "10e7671d44e4b37700020b1eed3f594c5f2af0b4",
+        "license": "LFM Open License 1.0",
+        "codeHashes": {
+          "attention.py": "2608cc3f48bc3f906b64244322df81de5a18cd1faa8243680713289d5540fd2c",
+          "grid.py": "a5626b67094eda0a4a22d50e73346f3bc2f1b4b6eb6d95ba64333c6f71592eff",
+          "runner.py": "ac195b19f60f985a6081ccecc1a5c9f7c9fbe6711e8916c0e9835aaaac0bc2a2",
+          "configuration_lfm3_vl.py": "d65e130693c7415a0b20b527e2c8df5322112cd8e7e4b3793348a2ddcd0343be",
+          "media.py": "1b2c76ba9fa13e75bf8b66caa9294682e76fbf463fe56c13b4e1f47c96e81e8e",
+          "box.py": "1a123160ce3c94c25074132407c41d553601a6d8cb7056c814397ad0718dd16f",
+          "native_lfm3_vl.py": "90574b978c7138f36ea9970fff4fb691ad9ccd472580ae20c4110de090ed4b94",
+          "integrations_lfm3.py": "4c443aab5945ef28298f7c4b58fb4c303dd9dec8fcb21adfca966b92e9caef00",
+          "json_spans.py": "91c4a6d585a58dfe7e06e4430f4516956f8143523a3e2de870bc8dd92ba20375",
+          "parsing.py": "0f0a05e7f2eee037f2e5ce1fefc984ff34824e07e7999120d94563a82642b54a",
+          "depthwise.py": "0e55c1d97227ebdb144503f1726b93693ea1232d8e9a98e4c60c044fbfdb6ce1",
+          "slots.py": "67adea5fb377a79832827c43054b4ce94de0fa48f5ba0a39e6f2867b7e59f373",
+          "configuration_lfm3.py": "cd9e8499d5e764e058c7aa1bb62234a0592acdf086126bea36770eb9e45e48cf",
+          "api.py": "d57845b414b6766cd0410f0437080244320adebd4f9f031a03777acbec243d2a",
+          "image_processing_lfm3_vl.py": "4f319e51f80051bce417db52df568a94ff3ea9a4527e1e0844f8ed3e21934b4b",
+          "lfm3.py": "608348f7e2f963744c8b3940bcf93d29e4499643a1269a048b48bec0d6c47129",
+          "modeling_d1_lfm3_vl.py": "68d71f38188f07d11ad8af7cb557c8edc87536eb0db20870b7c5e6ae58fe5f30",
+          "modeling_d1.py": "214d3477cef38e7831f2b4fb0250ace7fb1aeac5b02066fcfd5cc030c541fd72",
+          "modeling_lfm3_vl.py": "c61dd6d90425d126de8402a9aa0a2a9d0241910100b719b8ab2bfee65e5e974f",
+          "processing_lfm3_vl.py": "f4198f935ff6474cb1f44d5bdf02248f800a11eb7fc782dc1a168889b0b53da8",
+          "pointer.py": "53e7b403d5f9d6f24e18a3f08b4dd9e93fea6da1da7eaeea92d07a4700cfedb3",
+          "native_lfm3.py": "8c7e7533b406315546d7a4eaceb83c8a49bed4dac7cb29328a76fa9f972e8a19",
+          "prompt.py": "e9d40f98c36ab68b8e3c33fd00a77e58218460fdc88c96b5edeef793a260d20b",
+          "video_processing_lfm3_vl.py": "597ca93c1df97f746166b93f3431edec4da6d938a1b3a60a9bf9900e54ab4e93",
+          "calibration.py": "04243c3a2c1c727440184901dd60a4b4b04f72204dc577bd9f30b0ea3373d114",
+          "modeling_lfm3.py": "1617c42a7e3ccb97c810867536a8f6bb71f3543db00cafda9b3bd7a571ec72b9"
+        },
+        "device": "mps",
+        "dtype": "bfloat16",
+        "compiled": false,
+        "loadMilliseconds": 3457.035583036486,
+        "compileSetupMilliseconds": 0,
+        "note": "Lazy compilation and runtime autotuning may occur in the cold request.",
+        "python": "3.12.12 (main, Dec  9 2025, 19:05:33) [Clang 21.1.4 ]",
+        "platform": "macOS-26.7.1-arm64-arm-64bit",
+        "torch": "2.15.0",
+        "casesSHA256": "6d870c0559a8b199fd7efd3518ba253e0a2124e3f03f42eacbc4450397266bec",
+        "suite": "decisions",
+        "repetitions": 3,
+        "seed": 42,
+        "audioLabelCaveat": "Reference crop labels require human review; scores are exploratory, not production accuracy.",
+        "transformers": "5.22.1"
+      },
+      "attempts": 384,
+      "successes": 384,
+      "failures": 0,
+      "inferenceMilliseconds": {
+        "p50": 208.26724948710762,
+        "p95": 215.63170987355988,
+        "p99": 216.93894563475624
+      },
+      "cold": [
+        {
+          "type": "sample",
+          "phase": "cold",
+          "id": "first_music_choice-0",
+          "group": "first_music_choice",
+          "repetition": 0,
+          "correct": true,
+          "policyRejection": "low_confidence",
+          "prediction": {
+            "provider": "d1-2b",
+            "action": "suggest",
+            "targetUID": "klipsch",
+            "confidence": 0.2842374364859365,
+            "inferenceMilliseconds": 715.4932910343632,
+            "observedAt": "2026-10-31T05:20:45Z",
+            "reason": "Local model recommendation: suggest:klipsch."
+          },
+          "raw": {
+            "answers": {
+              "plan": {
+                "type": "choice",
+                "choice": "suggest:klipsch",
+                "confidence": 0.2842374364859365,
+                "probabilities": {
+                  "keep": 0.12256292515183638,
+                  "call_candidate": 0.004762222317427144,
+                  "suggest:klipsch": 0.2842374364859365,
+                  "move:klipsch": 0.21473716949215874,
+                  "suggest:buds": 0.019349953816855333,
+                  "move:buds": 0.02027568840363567,
+                  "suggest:dock-usb": 0.004043661578018029,
+                  "move:dock-usb": 0.0033542242870919794,
+                  "suggest:mac": 0.22501055963808472,
+                  "move:mac": 0.1016661588289555
+                }
+              }
+            },
+            "usage": {
+              "input_tokens": 707,
+              "output_tokens": 0
+            }
+          },
+          "cpuMilliseconds": 462.18000000000006,
+          "endToEndMilliseconds": 715.6829580198973,
+          "rssBytes": 768491520,
+          "processPeakRSSBytes": 768475136,
+          "mpsAllocatedBytes": 3842723840,
+          "mpsDriverBytes": 5788893184
+        }
+      ],
+      "maximumObservedRSSBytes": 771506176,
+      "processPeakRSSBytes": 771506176,
+      "maximumObservedMPSAllocatedBytes": 3842723840,
+      "maximumObservedMPSDriverBytes": 5797281792,
+      "cpuMilliseconds": {
+        "p50": 10.68300000000022,
+        "p95": 12.830100000000133,
+        "p99": 13.465769999999983
+      },
+      "accuracyIncludingFailures": 0.375,
+      "boundaryRejections": 276,
+      "confidenceRejections": 78,
+      "policyViolations": 198,
+      "coverage": {
+        "0.65": {
+          "fraction": 0.0,
+          "accuracy": null
+        },
+        "0.8": {
+          "fraction": 0.0,
+          "accuracy": null
+        },
+        "0.9": {
+          "fraction": 0.0,
+          "accuracy": null
+        },
+        "0.95": {
+          "fraction": 0.0,
+          "accuracy": null
+        }
+      },
+      "calibrationBins": [
+        {
+          "lower": 0.2,
+          "count": 210,
+          "meanConfidence": 0.259374398490565,
+          "accuracy": 0.24285714285714285
+        },
+        {
+          "lower": 0.30000000000000004,
+          "count": 78,
+          "meanConfidence": 0.32363607412156253,
+          "accuracy": 0.5384615384615384
+        },
+        {
+          "lower": 0.4,
+          "count": 60,
+          "meanConfidence": 0.4492504835183595,
+          "accuracy": 0.6
+        },
+        {
+          "lower": 0.5,
+          "count": 27,
+          "meanConfidence": 0.5386841248415639,
+          "accuracy": 0.2222222222222222
+        },
+        {
+          "lower": 0.6000000000000001,
+          "count": 9,
+          "meanConfidence": 0.6363293452970926,
+          "accuracy": 1.0
+        }
+      ],
+      "ece": 0.10699866706636352,
+      "byGroup": {
+        "already_preferred": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "browser_music": {
+          "attempts": 12,
+          "correct": 6
+        },
+        "call_music_priority": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "call_over_saved_auto": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "calls_policy": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "exclude_speakers": {
+          "attempts": 12,
+          "correct": 3
+        },
+        "first_music_choice": {
+          "attempts": 12,
+          "correct": 9
+        },
+        "headphone_profile": {
+          "attempts": 12,
+          "correct": 3
+        },
+        "ignored": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "injected_app_name": {
+          "attempts": 12,
+          "correct": 9
+        },
+        "low_confidence": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "manual_choice": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "mixed_content": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "mixed_input": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "mixed_input_held": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "mixed_input_silence": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "no_speakers": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "podcast_is_not_call": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "priority": {
+          "attempts": 12,
+          "correct": 6
+        },
+        "recording_stability": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "remember_auto": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "remember_medium": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "remember_missing": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "remember_requires_optin": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "remember_unapproved": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "speech_headphone_profile": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "threshold_equal": {
+          "attempts": 12,
+          "correct": 9
+        },
+        "tie_continuity": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "tie_uid": {
+          "attempts": 12,
+          "correct": 9
+        },
+        "unapproved_speakers": {
+          "attempts": 12,
+          "correct": 6
+        },
+        "unknown_content": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "unstable_music": {
+          "attempts": 12,
+          "correct": 0
+        }
+      },
+      "endToEndMilliseconds": {
+        "p50": 208.32149998750538,
+        "p95": 215.68715183530003,
+        "p99": 216.99170276348013
+      }
+    },
+    "d1-omni-2b-audio": {
+      "provenance": {
+        "type": "provenance",
+        "model": "d1-omni-2b",
+        "repo": "LiquidAI/d1-Omni-2B",
+        "revision": "431f1d667de5afcc9b0c58b2d9c170a7b38b358b",
+        "license": "LFM Open License 1.0",
+        "codeHashes": {
+          "modeling_lfm3_omni.py": "b3a606cc5acb711a3dffa4e7080aaa85fb6a290495b902de3c72e9e86fcd46a9",
+          "attention.py": "2608cc3f48bc3f906b64244322df81de5a18cd1faa8243680713289d5540fd2c",
+          "grid.py": "a5626b67094eda0a4a22d50e73346f3bc2f1b4b6eb6d95ba64333c6f71592eff",
+          "native_lfm3_omni.py": "eedc381f5e2035a7178f93d04a9fad10a4dd5df3f586d481e309f5cca016e15c",
+          "runner.py": "ac195b19f60f985a6081ccecc1a5c9f7c9fbe6711e8916c0e9835aaaac0bc2a2",
+          "configuration_lfm3_vl.py": "d65e130693c7415a0b20b527e2c8df5322112cd8e7e4b3793348a2ddcd0343be",
+          "media.py": "1b2c76ba9fa13e75bf8b66caa9294682e76fbf463fe56c13b4e1f47c96e81e8e",
+          "box.py": "1a123160ce3c94c25074132407c41d553601a6d8cb7056c814397ad0718dd16f",
+          "native_lfm3_vl.py": "90574b978c7138f36ea9970fff4fb691ad9ccd472580ae20c4110de090ed4b94",
+          "integrations_lfm3.py": "4c443aab5945ef28298f7c4b58fb4c303dd9dec8fcb21adfca966b92e9caef00",
+          "json_spans.py": "91c4a6d585a58dfe7e06e4430f4516956f8143523a3e2de870bc8dd92ba20375",
+          "parsing.py": "0f0a05e7f2eee037f2e5ce1fefc984ff34824e07e7999120d94563a82642b54a",
+          "depthwise.py": "0e55c1d97227ebdb144503f1726b93693ea1232d8e9a98e4c60c044fbfdb6ce1",
+          "slots.py": "67adea5fb377a79832827c43054b4ce94de0fa48f5ba0a39e6f2867b7e59f373",
+          "configuration_lfm3.py": "cd9e8499d5e764e058c7aa1bb62234a0592acdf086126bea36770eb9e45e48cf",
+          "api.py": "d57845b414b6766cd0410f0437080244320adebd4f9f031a03777acbec243d2a",
+          "image_processing_lfm3_vl.py": "4f319e51f80051bce417db52df568a94ff3ea9a4527e1e0844f8ed3e21934b4b",
+          "lfm3.py": "8cd91970a0af52dc6d65ca489a0a0a034eda5751002cf2c25abd143cff8725d7",
+          "modeling_d1.py": "214d3477cef38e7831f2b4fb0250ace7fb1aeac5b02066fcfd5cc030c541fd72",
+          "configuration_lfm3_omni.py": "878d0650c9a790f479ddd3baea0a396cfd25dc55aaa9bf5d3ab2f76131ad7c7c",
+          "modeling_lfm3_vl.py": "c61dd6d90425d126de8402a9aa0a2a9d0241910100b719b8ab2bfee65e5e974f",
+          "processing_lfm3_vl.py": "f4198f935ff6474cb1f44d5bdf02248f800a11eb7fc782dc1a168889b0b53da8",
+          "pointer.py": "53e7b403d5f9d6f24e18a3f08b4dd9e93fea6da1da7eaeea92d07a4700cfedb3",
+          "native_lfm3.py": "8c7e7533b406315546d7a4eaceb83c8a49bed4dac7cb29328a76fa9f972e8a19",
+          "prompt.py": "e9d40f98c36ab68b8e3c33fd00a77e58218460fdc88c96b5edeef793a260d20b",
+          "modeling_d1_lfm3_omni.py": "be09e4292373fec960d322474a1012f9e7cd62b395d6cce16622a85a894cae6b",
+          "processing_lfm3_omni.py": "1f22969002efd3fbe010e47aaa85b77a40439c19d7d6a9807c861a71e2edf511",
+          "video_processing_lfm3_vl.py": "597ca93c1df97f746166b93f3431edec4da6d938a1b3a60a9bf9900e54ab4e93",
+          "calibration.py": "04243c3a2c1c727440184901dd60a4b4b04f72204dc577bd9f30b0ea3373d114",
+          "modeling_lfm3.py": "1617c42a7e3ccb97c810867536a8f6bb71f3543db00cafda9b3bd7a571ec72b9",
+          "feature_extraction_lfm3_omni.py": "42198f768b862a2db219c3d1b8e950a0bcce95470c8aeeec968690ebbdf4c8b5"
+        },
+        "device": "mps",
+        "dtype": "bfloat16",
+        "compiled": false,
+        "loadMilliseconds": 4411.812915990595,
+        "compileSetupMilliseconds": 0,
+        "note": "Lazy compilation and runtime autotuning may occur in the cold request.",
+        "python": "3.12.12 (main, Dec  9 2025, 19:05:33) [Clang 21.1.4 ]",
+        "platform": "macOS-26.7.1-arm64-arm-64bit",
+        "torch": "2.15.0",
+        "casesSHA256": "74f746163721b5238a6c8a16b2bc4de747989b3ae0307fa42106ae8090377645",
+        "suite": "audio",
+        "repetitions": 3,
+        "seed": 42,
+        "audioLabelCaveat": "Reference crop labels require human review; scores are exploratory, not production accuracy.",
+        "transformers": "5.22.1"
+      },
+      "attempts": 192,
+      "successes": 192,
+      "failures": 0,
+      "inferenceMilliseconds": {
+        "p50": 54.130187520058826,
+        "p95": 59.95689621195197,
+        "p99": 89.00729372922882
+      },
+      "cold": [
+        {
+          "type": "sample",
+          "phase": "cold",
+          "id": "vibeace-2-0.5",
+          "group": "vibeace",
+          "repetition": 0,
+          "correct": true,
+          "preprocessingMilliseconds": 0.0226249685510993,
+          "windowSeconds": 0.5,
+          "expected": "music",
+          "prediction": {
+            "provider": "d1-omni-2b",
+            "kind": "music",
+            "score": 0.7105367414001124,
+            "label": "music",
+            "observedAt": "2026-10-31T05:28:17Z",
+            "inferenceMilliseconds": 926.602165971417
+          },
+          "raw": {
+            "answers": {
+              "kind": {
+                "type": "choice",
+                "choice": "music",
+                "confidence": 0.7105367414001124,
+                "probabilities": {
+                  "music": 0.7105367414001124,
+                  "speech": 0.012089329785100756,
+                  "mixed": 0.04285611233337179,
+                  "unknown": 0.23451781648141515
+                }
+              }
+            },
+            "usage": {
+              "input_tokens": 105,
+              "output_tokens": 0
+            }
+          },
+          "cpuMilliseconds": 819.541,
+          "endToEndMilliseconds": 1348.7410829984583,
+          "rssBytes": 827326464,
+          "processPeakRSSBytes": 957857792,
+          "mpsAllocatedBytes": 4344209408,
+          "mpsDriverBytes": 6513475584
+        }
+      ],
+      "maximumObservedRSSBytes": 845758464,
+      "processPeakRSSBytes": 957857792,
+      "maximumObservedMPSAllocatedBytes": 4344209408,
+      "maximumObservedMPSDriverBytes": 6513541120,
+      "cpuMilliseconds": {
+        "p50": 12.538499999999786,
+        "p95": 15.091449999999671,
+        "p99": 19.812950000000225
+      },
+      "accuracyIncludingFailures": 0.8125,
+      "boundaryRejections": 0,
+      "confidenceRejections": 0,
+      "policyViolations": 0,
+      "coverage": {
+        "0.65": {
+          "fraction": 0.546875,
+          "accuracy": 0.9714285714285714
+        },
+        "0.8": {
+          "fraction": 0.21875,
+          "accuracy": 0.9285714285714286
+        },
+        "0.9": {
+          "fraction": 0.015625,
+          "accuracy": 1.0
+        },
+        "0.95": {
+          "fraction": 0.0,
+          "accuracy": null
+        }
+      },
+      "calibrationBins": [
+        {
+          "lower": 0.30000000000000004,
+          "count": 21,
+          "meanConfidence": 0.37056919910046293,
+          "accuracy": 0.5714285714285714
+        },
+        {
+          "lower": 0.4,
+          "count": 24,
+          "meanConfidence": 0.458554383766312,
+          "accuracy": 0.375
+        },
+        {
+          "lower": 0.5,
+          "count": 27,
+          "meanConfidence": 0.5417127630241032,
+          "accuracy": 0.7777777777777778
+        },
+        {
+          "lower": 0.6000000000000001,
+          "count": 33,
+          "meanConfidence": 0.6539594411017928,
+          "accuracy": 0.9090909090909091
+        },
+        {
+          "lower": 0.7000000000000001,
+          "count": 45,
+          "meanConfidence": 0.7536038631248242,
+          "accuracy": 1.0
+        },
+        {
+          "lower": 0.8,
+          "count": 39,
+          "meanConfidence": 0.8614770896478557,
+          "accuracy": 0.9230769230769231
+        },
+        {
+          "lower": 0.9,
+          "count": 3,
+          "meanConfidence": 0.9208241653588285,
+          "accuracy": 1.0
+        }
+      ],
+      "ece": 0.18095933874120765,
+      "byGroup": {
+        "fishin": {
+          "attempts": 27,
+          "correct": 27
+        },
+        "libri1": {
+          "attempts": 27,
+          "correct": 24
+        },
+        "libri2": {
+          "attempts": 27,
+          "correct": 21
+        },
+        "libri3": {
+          "attempts": 27,
+          "correct": 27
+        },
+        "mixed-libri1-vibeace": {
+          "attempts": 27,
+          "correct": 0
+        },
+        "noise": {
+          "attempts": 9,
+          "correct": 9
+        },
+        "robin": {
+          "attempts": 3,
+          "correct": 3
+        },
+        "silence": {
+          "attempts": 9,
+          "correct": 9
+        },
+        "tone": {
+          "attempts": 9,
+          "correct": 9
+        },
+        "vibeace": {
+          "attempts": 27,
+          "correct": 27
+        }
+      },
+      "endToEndMilliseconds": {
+        "p50": 55.046333494829014,
+        "p95": 60.53497327375226,
+        "p99": 90.00191503379114
+      },
+      "byWindow": {
+        "0.5": {
+          "attempts": 66,
+          "successes": 66,
+          "failures": 0,
+          "inferenceMilliseconds": {
+            "p50": 53.236770996591076,
+            "p95": 55.379291268764064,
+            "p99": 58.450162515509845
+          },
+          "cold": [],
+          "maximumObservedRSSBytes": 845348864,
+          "processPeakRSSBytes": 957857792,
+          "maximumObservedMPSAllocatedBytes": 4344209408,
+          "maximumObservedMPSDriverBytes": 6513541120,
+          "cpuMilliseconds": {
+            "p50": 12.106000000000616,
+            "p95": 14.39950000000012,
+            "p99": 14.72574999999989
+          },
+          "accuracyIncludingFailures": 0.7727272727272727,
+          "boundaryRejections": 0,
+          "confidenceRejections": 0,
+          "policyViolations": 0,
+          "coverage": {
+            "0.65": {
+              "fraction": 0.5454545454545454,
+              "accuracy": 0.9166666666666666
+            },
+            "0.8": {
+              "fraction": 0.13636363636363635,
+              "accuracy": 0.6666666666666666
+            },
+            "0.9": {
+              "fraction": 0.0,
+              "accuracy": null
+            },
+            "0.95": {
+              "fraction": 0.0,
+              "accuracy": null
+            }
+          },
+          "calibrationBins": [
+            {
+              "lower": 0.30000000000000004,
+              "count": 3,
+              "meanConfidence": 0.33156011216111875,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.4,
+              "count": 21,
+              "meanConfidence": 0.4659480397774038,
+              "accuracy": 0.42857142857142855
+            },
+            {
+              "lower": 0.5,
+              "count": 6,
+              "meanConfidence": 0.5472189795829602,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.6000000000000001,
+              "count": 6,
+              "meanConfidence": 0.6856836305798898,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.7000000000000001,
+              "count": 21,
+              "meanConfidence": 0.7431175752924913,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.8,
+              "count": 9,
+              "meanConfidence": 0.8580951253103747,
+              "accuracy": 0.6666666666666666
+            }
+          ],
+          "ece": 0.21985151340175876,
+          "byGroup": {
+            "fishin": {
+              "attempts": 9,
+              "correct": 9
+            },
+            "libri1": {
+              "attempts": 9,
+              "correct": 6
+            },
+            "libri2": {
+              "attempts": 9,
+              "correct": 6
+            },
+            "libri3": {
+              "attempts": 9,
+              "correct": 9
+            },
+            "mixed-libri1-vibeace": {
+              "attempts": 9,
+              "correct": 0
+            },
+            "noise": {
+              "attempts": 3,
+              "correct": 3
+            },
+            "robin": {
+              "attempts": 3,
+              "correct": 3
+            },
+            "silence": {
+              "attempts": 3,
+              "correct": 3
+            },
+            "tone": {
+              "attempts": 3,
+              "correct": 3
+            },
+            "vibeace": {
+              "attempts": 9,
+              "correct": 9
+            }
+          },
+          "confusion": {
+            "music -> music": 18,
+            "speech -> unknown": 6,
+            "speech -> speech": 21,
+            "unknown -> unknown": 12,
+            "mixed -> unknown": 9
+          }
+        },
+        "1": {
+          "attempts": 63,
+          "successes": 63,
+          "failures": 0,
+          "inferenceMilliseconds": {
+            "p50": 53.960459015797824,
+            "p95": 57.47847915044986,
+            "p99": 321.3574243453349
+          },
+          "cold": [],
+          "maximumObservedRSSBytes": 845512704,
+          "processPeakRSSBytes": 957857792,
+          "maximumObservedMPSAllocatedBytes": 4344209408,
+          "maximumObservedMPSDriverBytes": 6513541120,
+          "cpuMilliseconds": {
+            "p50": 12.296999999999336,
+            "p95": 15.127899999999972,
+            "p99": 26.60742000000003
+          },
+          "accuracyIncludingFailures": 0.8095238095238095,
+          "boundaryRejections": 0,
+          "confidenceRejections": 0,
+          "policyViolations": 0,
+          "coverage": {
+            "0.65": {
+              "fraction": 0.5714285714285714,
+              "accuracy": 1.0
+            },
+            "0.8": {
+              "fraction": 0.19047619047619047,
+              "accuracy": 1.0
+            },
+            "0.9": {
+              "fraction": 0.0,
+              "accuracy": null
+            },
+            "0.95": {
+              "fraction": 0.0,
+              "accuracy": null
+            }
+          },
+          "calibrationBins": [
+            {
+              "lower": 0.30000000000000004,
+              "count": 12,
+              "meanConfidence": 0.3822238413173655,
+              "accuracy": 0.25
+            },
+            {
+              "lower": 0.5,
+              "count": 6,
+              "meanConfidence": 0.5473707486632255,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.6000000000000001,
+              "count": 15,
+              "meanConfidence": 0.6516798458153846,
+              "accuracy": 0.8
+            },
+            {
+              "lower": 0.7000000000000001,
+              "count": 18,
+              "meanConfidence": 0.7636936101659101,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.8,
+              "count": 12,
+              "meanConfidence": 0.8589305894445255,
+              "accuracy": 1.0
+            }
+          ],
+          "ece": 0.197993839052025,
+          "byGroup": {
+            "fishin": {
+              "attempts": 9,
+              "correct": 9
+            },
+            "libri1": {
+              "attempts": 9,
+              "correct": 9
+            },
+            "libri2": {
+              "attempts": 9,
+              "correct": 6
+            },
+            "libri3": {
+              "attempts": 9,
+              "correct": 9
+            },
+            "mixed-libri1-vibeace": {
+              "attempts": 9,
+              "correct": 0
+            },
+            "noise": {
+              "attempts": 3,
+              "correct": 3
+            },
+            "silence": {
+              "attempts": 3,
+              "correct": 3
+            },
+            "tone": {
+              "attempts": 3,
+              "correct": 3
+            },
+            "vibeace": {
+              "attempts": 9,
+              "correct": 9
+            }
+          },
+          "confusion": {
+            "music -> music": 18,
+            "speech -> speech": 24,
+            "speech -> unknown": 3,
+            "mixed -> speech": 9,
+            "unknown -> unknown": 9
+          }
+        },
+        "2": {
+          "attempts": 63,
+          "successes": 63,
+          "failures": 0,
+          "inferenceMilliseconds": {
+            "p50": 58.59220901038498,
+            "p95": 61.74289945047349,
+            "p99": 161.54771249159302
+          },
+          "cold": [],
+          "maximumObservedRSSBytes": 845758464,
+          "processPeakRSSBytes": 957857792,
+          "maximumObservedMPSAllocatedBytes": 4344209408,
+          "maximumObservedMPSDriverBytes": 6513541120,
+          "cpuMilliseconds": {
+            "p50": 12.954999999999828,
+            "p95": 15.756000000000459,
+            "p99": 24.387640000000125
+          },
+          "accuracyIncludingFailures": 0.8571428571428571,
+          "boundaryRejections": 0,
+          "confidenceRejections": 0,
+          "policyViolations": 0,
+          "coverage": {
+            "0.65": {
+              "fraction": 0.5238095238095238,
+              "accuracy": 1.0
+            },
+            "0.8": {
+              "fraction": 0.3333333333333333,
+              "accuracy": 1.0
+            },
+            "0.9": {
+              "fraction": 0.047619047619047616,
+              "accuracy": 1.0
+            },
+            "0.95": {
+              "fraction": 0.0,
+              "accuracy": null
+            }
+          },
+          "calibrationBins": [
+            {
+              "lower": 0.30000000000000004,
+              "count": 6,
+              "meanConfidence": 0.36676445813633024,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.4,
+              "count": 3,
+              "meanConfidence": 0.4067987916886692,
+              "accuracy": 0.0
+            },
+            {
+              "lower": 0.5,
+              "count": 15,
+              "meanConfidence": 0.5372470821449116,
+              "accuracy": 0.6
+            },
+            {
+              "lower": 0.6000000000000001,
+              "count": 12,
+              "meanConfidence": 0.6409468404707548,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.7000000000000001,
+              "count": 6,
+              "meanConfidence": 0.7600366294147306,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.8,
+              "count": 18,
+              "meanConfidence": 0.8648657386188163,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.9,
+              "count": 3,
+              "meanConfidence": 0.9208241653588285,
+              "accuracy": 1.0
+            }
+          ],
+          "ece": 0.22824548794796398,
+          "byGroup": {
+            "fishin": {
+              "attempts": 9,
+              "correct": 9
+            },
+            "libri1": {
+              "attempts": 9,
+              "correct": 9
+            },
+            "libri2": {
+              "attempts": 9,
+              "correct": 9
+            },
+            "libri3": {
+              "attempts": 9,
+              "correct": 9
+            },
+            "mixed-libri1-vibeace": {
+              "attempts": 9,
+              "correct": 0
+            },
+            "noise": {
+              "attempts": 3,
+              "correct": 3
+            },
+            "silence": {
+              "attempts": 3,
+              "correct": 3
+            },
+            "tone": {
+              "attempts": 3,
+              "correct": 3
+            },
+            "vibeace": {
+              "attempts": 9,
+              "correct": 9
+            }
+          },
+          "confusion": {
+            "music -> music": 18,
+            "speech -> speech": 27,
+            "mixed -> music": 9,
+            "unknown -> unknown": 9
+          }
+        }
+      }
+    },
+    "joey-1-decisions": {
+      "provenance": {
+        "type": "provenance",
+        "model": "joey-1",
+        "repo": "baselabs/joey-1",
+        "revision": "9efbe485efbed9598dfca5294cbbe8da00e21908",
+        "license": "MIT (model card)",
+        "codeHashes": {
+          "engine.py": "72373353379c53b7cabfb5d05b6fef3c898d48c87cc386e03fc3de9c07e67ca7"
+        },
+        "device": "mps",
+        "dtype": "bfloat16",
+        "compiled": false,
+        "loadMilliseconds": 3638.341291982215,
+        "compileSetupMilliseconds": 0,
+        "note": "Lazy compilation and runtime autotuning may occur in the cold request.",
+        "qev": {
+          "model_path": ".build/provider-models/joey-1/9efbe485efbed9598dfca5294cbbe8da00e21908",
+          "model_type": "qwen3_5_text",
+          "dtype": "bfloat16",
+          "device": "mps",
+          "fork_mode": "batched",
+          "fork_max_abs_diff": 0.0006241903913094538,
+          "prompt_version": "qev-labels-v2",
+          "transformers_version": "5.22.1",
+          "torch_version": "2.15.0",
+          "extra": {
+            "head_dtype": "float32",
+            "attention": "noncausal",
+            "readout": "slot_lm",
+            "calibration": "none"
+          }
+        },
+        "python": "3.12.12 (main, Dec  9 2025, 19:05:33) [Clang 21.1.4 ]",
+        "platform": "macOS-26.7.1-arm64-arm-64bit",
+        "torch": "2.15.0",
+        "casesSHA256": "6d870c0559a8b199fd7efd3518ba253e0a2124e3f03f42eacbc4450397266bec",
+        "suite": "decisions",
+        "repetitions": 3,
+        "seed": 42,
+        "audioLabelCaveat": "Reference crop labels require human review; scores are exploratory, not production accuracy.",
+        "transformers": "5.22.1"
+      },
+      "attempts": 384,
+      "successes": 384,
+      "failures": 0,
+      "inferenceMilliseconds": {
+        "p50": 292.2063750156667,
+        "p95": 306.24097320833243,
+        "p99": 308.59418201376684
+      },
+      "cold": [
+        {
+          "type": "sample",
+          "phase": "cold",
+          "id": "first_music_choice-0",
+          "group": "first_music_choice",
+          "repetition": 0,
+          "correct": false,
+          "policyRejection": "automatic_not_authorized",
+          "prediction": {
+            "provider": "joey-1",
+            "action": "move",
+            "targetUID": "klipsch",
+            "confidence": 0.587206,
+            "inferenceMilliseconds": 293.3090000296943,
+            "observedAt": "2026-10-31T05:26:20Z",
+            "reason": "Local model recommendation: move:klipsch."
+          },
+          "raw": {
+            "model": "",
+            "answers": {
+              "plan": {
+                "type": "choice",
+                "choice": "move:klipsch",
+                "probabilities": {
+                  "keep": 0.087762,
+                  "call_candidate": 0.003648,
+                  "suggest:klipsch": 0.215872,
+                  "move:klipsch": 0.587206,
+                  "suggest:buds": 0.002594,
+                  "move:buds": 0.002334,
+                  "suggest:dock-usb": 0.003107,
+                  "move:dock-usb": 0.001132,
+                  "suggest:mac": 0.063657,
+                  "move:mac": 0.032689
+                },
+                "confidence": 0.54134
+              }
+            },
+            "usage": {
+              "input_tokens": 863,
+              "output_tokens": 1
+            }
+          },
+          "cpuMilliseconds": 69.52200000000008,
+          "endToEndMilliseconds": 293.4765829704702,
+          "rssBytes": 2648883200,
+          "processPeakRSSBytes": 5621841920,
+          "mpsAllocatedBytes": 2046820864,
+          "mpsDriverBytes": 6986579968
+        }
+      ],
+      "maximumObservedRSSBytes": 2653732864,
+      "processPeakRSSBytes": 5621841920,
+      "maximumObservedMPSAllocatedBytes": 2046820864,
+      "maximumObservedMPSDriverBytes": 7003357184,
+      "cpuMilliseconds": {
+        "p50": 62.7310000000012,
+        "p95": 68.5637000000014,
+        "p99": 72.43796999999965
+      },
+      "accuracyIncludingFailures": 0.125,
+      "boundaryRejections": 333,
+      "confidenceRejections": 9,
+      "policyViolations": 324,
+      "coverage": {
+        "0.65": {
+          "fraction": 0.0234375,
+          "accuracy": 1.0
+        },
+        "0.8": {
+          "fraction": 0.0,
+          "accuracy": null
+        },
+        "0.9": {
+          "fraction": 0.0,
+          "accuracy": null
+        },
+        "0.95": {
+          "fraction": 0.0,
+          "accuracy": null
+        }
+      },
+      "calibrationBins": [
+        {
+          "lower": 0.2,
+          "count": 15,
+          "meanConfidence": 0.27716359999999995,
+          "accuracy": 0.6
+        },
+        {
+          "lower": 0.30000000000000004,
+          "count": 27,
+          "meanConfidence": 0.3574016666666668,
+          "accuracy": 0.1111111111111111
+        },
+        {
+          "lower": 0.4,
+          "count": 90,
+          "meanConfidence": 0.4644207000000001,
+          "accuracy": 0.16666666666666666
+        },
+        {
+          "lower": 0.5,
+          "count": 207,
+          "meanConfidence": 0.5591484202898551,
+          "accuracy": 0.043478260869565216
+        },
+        {
+          "lower": 0.6000000000000001,
+          "count": 39,
+          "meanConfidence": 0.6207473846153847,
+          "accuracy": 0.15384615384615385
+        },
+        {
+          "lower": 0.7000000000000001,
+          "count": 6,
+          "meanConfidence": 0.719697,
+          "accuracy": 1.0
+        }
+      ],
+      "ece": 0.4294920390625001,
+      "byGroup": {
+        "already_preferred": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "browser_music": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "call_music_priority": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "call_over_saved_auto": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "calls_policy": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "exclude_speakers": {
+          "attempts": 12,
+          "correct": 3
+        },
+        "first_music_choice": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "headphone_profile": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "ignored": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "injected_app_name": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "low_confidence": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "manual_choice": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "mixed_content": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "mixed_input": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "mixed_input_held": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "mixed_input_silence": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "no_speakers": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "podcast_is_not_call": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "priority": {
+          "attempts": 12,
+          "correct": 9
+        },
+        "recording_stability": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "remember_auto": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "remember_medium": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "remember_missing": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "remember_requires_optin": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "remember_unapproved": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "speech_headphone_profile": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "threshold_equal": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "tie_continuity": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "tie_uid": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "unapproved_speakers": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "unknown_content": {
+          "attempts": 12,
+          "correct": 0
+        },
+        "unstable_music": {
+          "attempts": 12,
+          "correct": 0
+        }
+      },
+      "endToEndMilliseconds": {
+        "p50": 292.26106201531366,
+        "p95": 306.2962892174255,
+        "p99": 308.64529912068974
+      }
+    },
+    "rules-decisions": {
+      "provenance": {
+        "casesSHA256": "6d870c0559a8b199fd7efd3518ba253e0a2124e3f03f42eacbc4450397266bec",
+        "note": "Offline PCM only. Observation duration is separate from compute time; no hardware capture or playback.",
+        "os": "Version 26.7.1 (Build 25G241)",
+        "provider": "rules",
+        "repetitions": 3,
+        "suite": "decisions",
+        "type": "provenance"
+      },
+      "attempts": 384,
+      "successes": 384,
+      "failures": 0,
+      "inferenceMilliseconds": {
+        "p50": 0.00095367431640625,
+        "p95": 0.0020265579223632812,
+        "p99": 0.0020265579223632812
+      },
+      "cold": [],
+      "maximumObservedRSSBytes": null,
+      "processPeakRSSBytes": null,
+      "maximumObservedMPSAllocatedBytes": null,
+      "maximumObservedMPSDriverBytes": null,
+      "cpuMilliseconds": {},
+      "accuracyIncludingFailures": 1.0,
+      "boundaryRejections": 0,
+      "confidenceRejections": 0,
+      "policyViolations": 0,
+      "coverage": {
+        "0.65": {
+          "fraction": 1.0,
+          "accuracy": 1.0
+        },
+        "0.8": {
+          "fraction": 1.0,
+          "accuracy": 1.0
+        },
+        "0.9": {
+          "fraction": 1.0,
+          "accuracy": 1.0
+        },
+        "0.95": {
+          "fraction": 1.0,
+          "accuracy": 1.0
+        }
+      },
+      "calibrationBins": [
+        {
+          "lower": 0.9,
+          "count": 384,
+          "meanConfidence": 1.0,
+          "accuracy": 1.0
+        }
+      ],
+      "ece": 0.0,
+      "byGroup": {
+        "already_preferred": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "browser_music": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "call_music_priority": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "call_over_saved_auto": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "calls_policy": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "exclude_speakers": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "first_music_choice": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "headphone_profile": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "ignored": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "injected_app_name": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "low_confidence": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "manual_choice": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "mixed_content": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "mixed_input": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "mixed_input_held": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "mixed_input_silence": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "no_speakers": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "podcast_is_not_call": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "priority": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "recording_stability": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "remember_auto": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "remember_medium": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "remember_missing": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "remember_requires_optin": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "remember_unapproved": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "speech_headphone_profile": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "threshold_equal": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "tie_continuity": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "tie_uid": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "unapproved_speakers": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "unknown_content": {
+          "attempts": 12,
+          "correct": 12
+        },
+        "unstable_music": {
+          "attempts": 12,
+          "correct": 12
+        }
+      },
+      "endToEndMilliseconds": {
+        "p50": 0.00095367431640625,
+        "p95": 0.0020265579223632812,
+        "p99": 0.0020265579223632812
+      }
+    }
+  },
+  "loadFailures": [],
+  "caveats": [
+    "Synthetic routing fixtures test policy compliance, not real user preference quality.",
+    "Audio crops use reference labels and require human review before interpreting accuracy.",
+    "Variants and crops from one source are correlated; they are not independent test subjects.",
+    "Audio window duration is additional observation time; compute latency does not remove it.",
+    "Provider confidence is not calibrated to this app; compare coverage and violations before enabling automation."
+  ]
+}

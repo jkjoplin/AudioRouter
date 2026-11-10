@@ -25,7 +25,7 @@ struct AudioRouterUIApp: App {
             MainWindowView()
                 .environment(store)
                 .tint(Brand.accent)
-                .frame(minWidth: 700, minHeight: 560)
+                .frame(minWidth: 900, minHeight: 620)
                 // First-run setup guide, presented over the main window (bootstrap opens
                 // the window via the same openWindow bridge the #48 first-run flow uses).
                 // Any dismissal — Finish or escape — routes through `completeOnboarding`
@@ -45,7 +45,7 @@ struct AudioRouterUIApp: App {
                         .tint(Brand.accent)
                 }
         }
-        .defaultSize(width: 820, height: 640)
+        .defaultSize(width: 1080, height: 760)
         .windowResizability(.contentMinSize)
 
         Settings {
